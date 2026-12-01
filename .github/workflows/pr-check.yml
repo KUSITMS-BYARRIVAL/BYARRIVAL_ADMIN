@@ -51,12 +51,11 @@ jobs:
         continue-on-error: true
         run: npm run format:check
 
-      # next-env.d.ts(이미지·CSS import 타입)와 라우트 타입은 git에서 제외된 생성 파일이라 먼저 만든다
-      # 생성이 실패해도 PR 댓글에 Typecheck ❌로 드러나도록 같은 단계에서 실행
+      # typecheck 스크립트가 next typegen으로 생성 타입(git 미추적)을 먼저 만든다
       - name: Typecheck
         id: typecheck
         continue-on-error: true
-        run: npx next typegen && npm run typecheck
+        run: npm run typecheck
 
       - name: Build
         id: build
