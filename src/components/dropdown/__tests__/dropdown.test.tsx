@@ -52,4 +52,25 @@ describe("Dropdown", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
     expect(field).toHaveFocus();
   });
+
+  it("고른 값이 없으면 placeholder를 보여주고, error가 있으면 필드 설명으로 읽힌다", () => {
+    render(
+      <Dropdown
+        label="연결 기사"
+        options={OPTIONS}
+        value=""
+        onChange={jest.fn()}
+        placeholder="기사 선택"
+        error="기사를 선택해주세요"
+      />,
+    );
+    const field = screen.getByRole("button", { name: "연결 기사 기사 선택" });
+    expect(field).toHaveAccessibleDescription("기사를 선택해주세요");
+  });
+
+  it("error가 없으면 설명이 붙지 않는다", () => {
+    const { field } = renderDropdown();
+    expect(field).not.toHaveAttribute("aria-describedby");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
 });
