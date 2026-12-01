@@ -65,7 +65,7 @@ export const COHORT_BY_SIGNUP_WEEK = [
   { label: "11.02 주", size: 301, rates: [48, 40, null, null] },
   { label: "11.09 주", size: 289, rates: [50, null, null, null] },
   { label: "11.16 주", size: 224, rates: [null, null, null, null] },
-  { label: "평균", size: 1724, rates: [45, 37, 30, 26] },
+  { label: "평균", size: 1724, rates: [45, 37, 30, 26], isSummary: true },
 ];
 
 export const COHORT_BY_JOB = [

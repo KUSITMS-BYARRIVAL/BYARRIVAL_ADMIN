@@ -8,6 +8,8 @@ type CohortRow = {
   size: number;
   /** N주 후 활동 비율(%). 아직 지나지 않은 주는 null */
   rates: (number | null)[];
+  /** 평균 행: 주차마다 분모(그 주가 지난 코호트)가 달라 인원 말풍선을 띄우지 않는다 */
+  isSummary?: boolean;
 };
 
 type CohortTableProps = {
@@ -74,6 +76,8 @@ export function CohortTable({ groupLabel, rows }: CohortTableProps) {
             >
               {rate === null ? (
                 "–"
+              ) : row.isSummary ? (
+                `${rate}%`
               ) : (
                 <Tooltip
                   content={

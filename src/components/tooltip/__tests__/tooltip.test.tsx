@@ -22,6 +22,16 @@ describe("Tooltip", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
+  it("키보드로 포커스하면 열리고, 말풍선 내용이 대상의 설명으로 연결된다", () => {
+    const trigger = renderTooltip();
+    fireEvent.focus(trigger);
+    expect(trigger).toHaveAccessibleDescription(
+      "앱을 보고 있을 때 온 푸시는 기록되지 않아요",
+    );
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
   it("누르면 열리고 다른 곳을 누르면 닫힌다", () => {
     const trigger = renderTooltip();
     fireEvent.click(trigger);

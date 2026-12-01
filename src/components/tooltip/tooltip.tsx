@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 type TooltipProps = {
   content: ReactNode;
-  /** 말풍선을 띄울 대상 (ⓘ 버튼, 표 칸 등) */
-  children: ReactNode;
+  /** 말풍선을 띄울 대상 (ⓘ 버튼, 표 칸 등). 포커스를 받을 수 있는 요소 하나 */
+  children: ReactElement<{ "aria-describedby"?: string }>;
 };
 
 // Figma 검은 말풍선: 마우스를 올리거나 누르면 열리고, 벗어나거나 다른 곳을 누르면 닫힌다
@@ -34,7 +42,6 @@ export function Tooltip({ content, children }: TooltipProps) {
   return (
     <span
       ref={rootRef}
-      aria-describedby={isOpen ? tooltipId : undefined}
       className="relative inline-flex"
       onMouseEnter={() => setIsOpen(true)}
       onMouseLeave={() => setIsOpen(false)}
@@ -42,7 +49,10 @@ export function Tooltip({ content, children }: TooltipProps) {
       onBlur={() => setIsOpen(false)}
       onClick={() => setIsOpen(true)}
     >
-      {children}
+      {/* 포커스를 받는 대상에 연결해야 스크린리더가 말풍선 내용을 함께 읽는다 */}
+      {cloneElement(children, {
+        "aria-describedby": isOpen ? tooltipId : undefined,
+      })}
       {isOpen && (
         <span
           id={tooltipId}
