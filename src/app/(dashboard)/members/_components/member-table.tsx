@@ -18,7 +18,7 @@ type MemberTableProps = {
 const HEAD = "px-1.5 text-left text-[12px] font-bold text-tertiary";
 const CELL = "truncate px-1.5 text-[13px]/[1.4] text-secondary";
 
-// Figma 회원 목록: 행을 누르면 오른쪽 상세 드로어
+// 행을 누르면 오른쪽 상세 드로어가 열린다
 export function MemberTable({
   members,
   selectedId,
@@ -37,13 +37,27 @@ export function MemberTable({
       </colgroup>
       <thead className="bg-default">
         <tr className="h-11">
-          <th className={cn(HEAD, "pl-5")}>회원번호</th>
-          <th className={HEAD}>닉네임</th>
-          <th className={HEAD}>가입 수단</th>
-          <th className={HEAD}>유형</th>
-          <th className={HEAD}>직군</th>
-          <th className={HEAD}>근무 지역</th>
-          <th className={cn(HEAD, "pr-5")}>상태</th>
+          <th scope="col" className={cn(HEAD, "pl-5")}>
+            회원번호
+          </th>
+          <th scope="col" className={HEAD}>
+            닉네임
+          </th>
+          <th scope="col" className={HEAD}>
+            가입 수단
+          </th>
+          <th scope="col" className={HEAD}>
+            유형
+          </th>
+          <th scope="col" className={HEAD}>
+            직군
+          </th>
+          <th scope="col" className={HEAD}>
+            근무 지역
+          </th>
+          <th scope="col" className={cn(HEAD, "pr-5")}>
+            상태
+          </th>
         </tr>
       </thead>
       <tbody>

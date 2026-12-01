@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   title: "회원 관리 | 도착까지 어드민",
 };
 
-// ADM-S07 회원 관리
 export default function MembersPage() {
   return (
     <div className="flex flex-col gap-[29px]">

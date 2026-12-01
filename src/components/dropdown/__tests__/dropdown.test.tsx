@@ -73,4 +73,17 @@ describe("Dropdown", () => {
     expect(field).not.toHaveAttribute("aria-describedby");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  it("목록을 닫는 Esc는 바깥(모달 등)의 Esc 처리로 가지 않는다", () => {
+    const outerEscape = jest.fn();
+    document.addEventListener("keydown", outerEscape);
+    const { field } = renderDropdown();
+    fireEvent.click(field);
+    fireEvent.keyDown(screen.getByRole("button", { name: "최근 30일" }), {
+      key: "Escape",
+    });
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(outerEscape).not.toHaveBeenCalled();
+    document.removeEventListener("keydown", outerEscape);
+  });
 });

@@ -36,8 +36,8 @@ export const RESTRICTION_PERIODS: {
   { value: "PERMANENT", label: "영구" },
 ];
 
-/** 제한 사유 최대 글자 수 (Swagger) */
+/** Swagger 제한 사유 maxLength */
 export const RESTRICTION_REASON_MAX = 100;
 
-/** 서버 페이지 크기 (페이지당 20개) */
+/** 서버와 같은 페이지 크기 */
 export const PAGE_SIZE = 20;

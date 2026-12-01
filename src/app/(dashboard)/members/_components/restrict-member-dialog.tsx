@@ -18,7 +18,7 @@ type RestrictMemberDialogProps = {
   onConfirm: (period: RestrictionPeriod, reason: string) => Promise<void>;
 };
 
-// Figma 이용 제한 Alert: 기간 · 사유(필수) → [제한하기]
+// 기간 · 사유를 모두 넣어야 [제한하기]가 실행된다
 export function RestrictMemberDialog(props: RestrictMemberDialogProps) {
   // 열 때마다 입력을 비우려고 닫히면 내용을 아예 그리지 않는다
   return props.open ? <RestrictMemberForm {...props} /> : null;
