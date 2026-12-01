@@ -48,7 +48,9 @@ describe("Dropdown", () => {
   it("Esc를 누르면 닫히고 필드로 포커스가 돌아온다", () => {
     const { field } = renderDropdown();
     fireEvent.click(field);
-    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "최근 30일" }), {
+      key: "Escape",
+    });
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
     expect(field).toHaveFocus();
   });
@@ -84,6 +86,18 @@ describe("Dropdown", () => {
     });
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
     expect(outerEscape).not.toHaveBeenCalled();
+    document.removeEventListener("keydown", outerEscape);
+  });
+
+  it("포커스가 드롭다운 밖일 때 Esc는 목록만 닫고 바깥으로 보낸다", () => {
+    const outerEscape = jest.fn();
+    document.addEventListener("keydown", outerEscape);
+    const { field } = renderDropdown();
+    fireEvent.click(field);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(field).not.toHaveFocus();
+    expect(outerEscape).toHaveBeenCalledTimes(1);
     document.removeEventListener("keydown", outerEscape);
   });
 });

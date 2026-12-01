@@ -44,7 +44,10 @@ export function MemberDrawer({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      if (opener?.isConnected) opener.focus();
+      // 드로어 안(✕ · Esc)에서 닫혀 포커스를 잃었을 때만 되돌린다. 검색 입력 등으로 닫히면 그 자리를 유지
+      const isFocusLost =
+        !document.activeElement || document.activeElement === document.body;
+      if (isFocusLost && opener?.isConnected) opener.focus();
     };
   }, []);
 
