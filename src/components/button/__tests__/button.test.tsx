@@ -36,4 +36,15 @@ describe("Button", () => {
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it("weak 버튼도 누르면 onClick을 호출한다", () => {
+    const onClick = jest.fn();
+    render(
+      <Button variant="weak" onClick={onClick}>
+        다시 시도
+      </Button>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });
