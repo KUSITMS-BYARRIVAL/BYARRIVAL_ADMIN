@@ -1,26 +1,17 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Figma 변수 (ADM 화면 기획서). 같은 값이라도 용도가 다르면 이름을 나눈다 */
+@theme {
+  --font-sans: var(--font-pretendard);
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --color-primary: #292929;
+  --color-secondary: rgb(41 41 41 / 0.7);
+  --color-tertiary: rgb(41 41 41 / 0.46);
+  --color-danger: #e75656;
+  --color-brand: #48aa7a;
+  --color-surface: #f8f8f8;
+  --color-disabled: #d0d0d0;
+  --color-grey-200: #ebebeb;
+  --color-green-100: #d6f2e4;
+  --color-green-200: #b6e7cf;
 }
