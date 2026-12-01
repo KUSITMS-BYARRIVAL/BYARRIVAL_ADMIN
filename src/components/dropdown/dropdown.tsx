@@ -14,6 +14,10 @@ type DropdownProps<T extends string> = {
   label: string;
   /** 필드 너비 등 (기본 149px) */
   className?: string;
+  /** 고른 값이 options에 없을 때 회색으로 보여준다 (예: 기사 선택) */
+  placeholder?: string;
+  /** 있으면 테두리를 빨갛게 하고 아래에 보여준다 */
+  error?: string;
 };
 
 // Figma field + options: 누르면 목록이 열리고 항목을 고르면 닫힌다
@@ -24,6 +28,8 @@ export function Dropdown<T extends string>({
   onChange,
   label,
   className,
+  placeholder,
+  error,
 }: DropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -33,6 +39,7 @@ export function Dropdown<T extends string>({
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
   const listId = `${id}-list`;
+  const errorId = `${id}-error`;
   const selected = options.find((option) => option.value === value);
 
   useEffect(() => {
@@ -76,13 +83,20 @@ export function Dropdown<T extends string>({
         aria-labelledby={`${labelId} ${valueId}`}
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
+        aria-describedby={error ? errorId : undefined}
         onClick={() => setIsOpen((open) => !open)}
         className={cn(
-          "flex h-11 w-[149px] items-center justify-between rounded-[12px] border border-grey-200 bg-white px-3.5 text-[14px]/[1.4]",
+          "flex h-11 w-[149px] items-center justify-between gap-2 rounded-[12px] border border-grey-200 bg-white px-3.5 text-[14px]/[1.4]",
+          error && "border-red-200",
           className,
         )}
       >
-        <span id={valueId}>{selected?.label}</span>
+        <span
+          id={valueId}
+          className={cn("truncate", !selected && "text-tertiary")}
+        >
+          {selected?.label ?? placeholder}
+        </span>
         <Image src={chevronDown} alt="" width={12} height={12} />
       </button>
       {isOpen && (
@@ -90,7 +104,7 @@ export function Dropdown<T extends string>({
         <ul
           id={listId}
           aria-labelledby={labelId}
-          className="absolute right-0 z-10 mt-[7px] flex w-[233px] flex-col gap-0.5 rounded-md border border-grey-200 bg-white p-[7px] shadow-[0_3.5px_9px_rgba(0,0,0,0.12)]"
+          className="absolute right-0 z-10 mt-[7px] flex w-full min-w-[233px] flex-col gap-0.5 rounded-md border border-grey-200 bg-white p-[7px] shadow-[0_3.5px_9px_rgba(0,0,0,0.12)]"
         >
           {options.map((option) => {
             const isSelected = option.value === value;
@@ -113,6 +127,11 @@ export function Dropdown<T extends string>({
             );
           })}
         </ul>
+      )}
+      {error && (
+        <p id={errorId} role="alert" className="mt-2 text-[12px] text-danger">
+          {error}
+        </p>
       )}
     </div>
   );
