@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// shortcut: 로그인 상태를 아직 모르므로 항상 로그인으로 보낸다. 인증 연동 때 기사 목록(ADM-S02)으로 분기
+// 로그인하지 않았으면 기사 목록의 첫 요청이 401이 되어 로그인으로 보내진다
 export default function Home() {
-  redirect("/login");
+  redirect("/articles");
 }
