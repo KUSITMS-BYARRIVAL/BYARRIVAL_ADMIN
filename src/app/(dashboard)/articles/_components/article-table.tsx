@@ -7,21 +7,22 @@ import { Badge } from "@/components/badge/badge";
 import { Button } from "@/components/button/button";
 import { Checkbox } from "@/components/checkbox/checkbox";
 import { cn } from "@/lib/cn";
-import type { Article } from "@/types/article/article.types";
+import type { ArticleListItem as Article } from "@/types/article/article.types";
+import { formatDateTime } from "@/utils/format-date-time";
 
 import { STATUS_LABEL, STATUS_TONE } from "../_constants";
 import { ProcessStatus } from "./process-status";
 
 type ArticleTableProps = {
   articles: Article[];
-  selectedIds: Set<string>;
-  onSelect: (id: string, checked: boolean) => void;
+  selectedIds: Set<number>;
+  onSelect: (id: number, checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
   onHide: (article: Article) => void;
   onRestore: (article: Article) => void;
   onRegenerate: (article: Article) => void;
   /** 재생성 중인 기사들 (버튼 스피너) */
-  regeneratingIds: Set<string>;
+  regeneratingIds: Set<number>;
 };
 
 const HEAD = "px-1.5 text-left text-[12px] font-bold text-tertiary";
@@ -40,7 +41,8 @@ export function ArticleTable({
 }: ArticleTableProps) {
   const router = useRouter();
   const isAllSelected =
-    articles.length > 0 && articles.every(({ id }) => selectedIds.has(id));
+    articles.length > 0 &&
+    articles.every(({ articleId }) => selectedIds.has(articleId));
 
   return (
     <table className="w-full table-fixed">
@@ -78,11 +80,11 @@ export function ArticleTable({
       </thead>
       <tbody>
         {articles.map((article) => {
-          const isSelected = selectedIds.has(article.id);
+          const isSelected = selectedIds.has(article.articleId);
           return (
             <tr
-              key={article.id}
-              onClick={() => router.push(`/articles/${article.id}`)}
+              key={article.articleId}
+              onClick={() => router.push(`/articles/${article.articleId}`)}
               className={cn(
                 "h-14 cursor-pointer border-t border-grey-200 hover:bg-grey-50",
                 isSelected && "bg-green-50 hover:bg-green-50",
@@ -95,23 +97,25 @@ export function ArticleTable({
               >
                 <Checkbox
                   checked={isSelected}
-                  onChange={(checked) => onSelect(article.id, checked)}
+                  onChange={(checked) => onSelect(article.articleId, checked)}
                   label={`${article.title} 선택`}
                 />
               </td>
               <td className="px-1.5">
                 <Link
-                  href={`/articles/${article.id}`}
+                  href={`/articles/${article.articleId}`}
                   onClick={(event) => event.stopPropagation()}
                   className="line-clamp-2 text-[14px]/[1.4] font-medium text-strong"
                 >
                   {article.title}
                 </Link>
               </td>
-              <td className={CELL}>{article.press}</td>
+              <td className={CELL}>{article.pressName}</td>
               <td className={CELL}>
-                {article.category ? (
-                  <Badge className="h-7 font-medium">{article.category}</Badge>
+                {article.categoryName ? (
+                  <Badge className="h-7 font-medium">
+                    {article.categoryName}
+                  </Badge>
                 ) : (
                   "–"
                 )}
@@ -129,18 +133,17 @@ export function ArticleTable({
                   "–"
                 )}
               </td>
-              <td className={CELL}>{article.collectedAt}</td>
+              <td className={CELL}>{formatDateTime(article.collectedAt)}</td>
               <td className={CELL}>
-                {article.views
-                  ? `${article.views.cardAdds} (${article.views.originViews})`
-                  : "–"}
+                {/* 조회수 (원문 조회수) */}
+                {article.viewCount} ({article.readCount})
               </td>
               <td className="px-1.5">
                 <ProcessStatus steps={article.steps} />
               </td>
               <td className="px-1.5">
-                <Badge tone={STATUS_TONE[article.status]}>
-                  {STATUS_LABEL[article.status]}
+                <Badge tone={STATUS_TONE[article.state]}>
+                  {STATUS_LABEL[article.state]}
                 </Badge>
               </td>
               <td
@@ -152,7 +155,7 @@ export function ArticleTable({
                   onHide={onHide}
                   onRestore={onRestore}
                   onRegenerate={onRegenerate}
-                  isRegenerating={regeneratingIds.has(article.id)}
+                  isRegenerating={regeneratingIds.has(article.articleId)}
                 />
               </td>
             </tr>
@@ -177,21 +180,23 @@ function RowAction({
   onRegenerate: (article: Article) => void;
   isRegenerating: boolean;
 }) {
-  if (article.status === "visible") {
+  if (article.state === "EXPOSED") {
     return (
       <Button size="sm" variant="danger-weak" onClick={() => onHide(article)}>
         숨기기
       </Button>
     );
   }
-  if (article.status === "hidden") {
+  if (article.state === "HIDDEN") {
     return (
       <Button size="sm" variant="weak" onClick={() => onRestore(article)}>
         복구
       </Button>
     );
   }
-  if (article.steps.collect === "failed") return null;
+  // 재생성은 오류 기사만 (수집 자체가 실패한 기사는 재생성할 것이 없다)
+  if (article.state !== "ERROR" || article.steps.collect === "FAILED")
+    return null;
   return (
     <Button
       size="sm"

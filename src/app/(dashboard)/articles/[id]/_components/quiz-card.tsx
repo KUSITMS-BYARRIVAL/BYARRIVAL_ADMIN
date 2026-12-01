@@ -2,12 +2,12 @@ import { Badge } from "@/components/badge/badge";
 import { Card } from "@/components/card/card";
 import { EmptyState } from "@/components/empty-state/empty-state";
 import { cn } from "@/lib/cn";
-import type { ArticleDetail } from "@/types/article/article.types";
+import type { ArticleQuiz } from "@/types/article/article.types";
 
 const MARKS = ["①", "②", "③", "④"];
 
 // Figma 자동 생성 퀴즈: 문항 · 보기, 정답 보기를 초록으로 표시 (읽기 전용)
-export function QuizCard({ quiz }: { quiz: ArticleDetail["quiz"] }) {
+export function QuizCard({ quiz }: { quiz: ArticleQuiz | null }) {
   return (
     <Card
       title="자동 생성 퀴즈"
@@ -24,18 +24,18 @@ export function QuizCard({ quiz }: { quiz: ArticleDetail["quiz"] }) {
             {quiz.question}
           </p>
           <ul className="flex flex-col gap-2">
-            {quiz.options.map((option, index) => {
-              const isAnswer = index === quiz.answerIndex;
+            {quiz.choices.map((choice, index) => {
+              const isAnswer = choice.seq === quiz.answerSeq;
               return (
                 <li
-                  key={option}
+                  key={choice.seq}
                   className={cn(
                     "flex h-11 items-center justify-between rounded-[12px] border border-grey-200 px-4 text-[14px]/[1.4] font-medium text-secondary",
                     isAnswer &&
                       "border-green-500 bg-green-50 font-bold text-brand",
                   )}
                 >
-                  {MARKS[index]} {option}
+                  {MARKS[index]} {choice.content}
                   {isAnswer && (
                     <Badge tone="solid" size="sm">
                       정답

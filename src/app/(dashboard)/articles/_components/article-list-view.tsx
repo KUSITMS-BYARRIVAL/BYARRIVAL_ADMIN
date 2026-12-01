@@ -6,123 +6,160 @@ import { Button } from "@/components/button/button";
 import { ChipGroup } from "@/components/chip-group/chip-group";
 import { Dropdown } from "@/components/dropdown/dropdown";
 import { EmptyState } from "@/components/empty-state/empty-state";
+import { ErrorState } from "@/components/error-state/error-state";
 import { Pagination } from "@/components/pagination/pagination";
 import { SearchField } from "@/components/search-field/search-field";
+import { Skeleton } from "@/components/skeleton/skeleton";
 import { Toast } from "@/components/toast/toast";
+import { useHideArticle } from "@/hooks/mutations/use-hide-article";
+import { useHideArticles } from "@/hooks/mutations/use-hide-articles";
+import { useRegenerateArticleSummary } from "@/hooks/mutations/use-regenerate-article-summary";
+import { useRestoreArticle } from "@/hooks/mutations/use-restore-article";
+import { useRestoreArticles } from "@/hooks/mutations/use-restore-articles";
+import { useGetArticleFilters } from "@/hooks/queries/use-get-article-filters";
+import { useGetArticles } from "@/hooks/queries/use-get-articles";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useToast } from "@/hooks/use-toast";
-import { ARTICLES, fakeRequest, LAST_COLLECTED } from "@/mocks/articles";
-import type { Article, ArticleStatus } from "@/types/article/article.types";
-import { countByStatus, filterArticles } from "@/utils/filter-articles";
+import type {
+  ArticleListItem,
+  ArticleTab,
+  HideReason,
+} from "@/types/article/article.types";
 
-import { CATEGORIES, PAGE_SIZE, STATUS_LABEL } from "../_constants";
+import { PAGE_SIZE, STATUS_LABEL } from "../_constants";
 import { ArticleTable } from "./article-table";
 import { BulkActionBar } from "./bulk-action-bar";
 import { HideArticleDialog } from "./hide-article-dialog";
 import { ProcessLegend } from "./process-status";
 
-type StatusTab = ArticleStatus | "all";
-
 const ALL_CATEGORIES = "all";
-const CATEGORY_OPTIONS = [
-  { value: ALL_CATEGORIES, label: "카테고리 전체" },
-  ...CATEGORIES.map((category) => ({ value: category, label: category })),
-];
+const TABS: ArticleTab[] = ["ALL", "EXPOSED", "HIDDEN", "ERROR"];
 
-// ADM-S02 기사 목록
-// shortcut: 목데이터를 화면 상태로 들고 숨기기 · 복구 · 재생성을 흉내 낸다. API 연동 때 Query 훅과 서버 필터 · 페이지로 교체
+// ADM-S02 기사 목록 (탭 · 검색 · 카테고리 · 페이지는 서버에서 거른다)
 export function ArticleListView() {
-  const [articles, setArticles] = useState(ARTICLES);
-  const [status, setStatus] = useState<StatusTab>("all");
+  const [tab, setTab] = useState<ArticleTab>("ALL");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL_CATEGORIES);
   const [page, setPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState(new Set<string>());
-  const [hideTargets, setHideTargets] = useState<Article[]>([]);
-  const [isCollecting, setIsCollecting] = useState(false);
-  const [regeneratingIds, setRegeneratingIds] = useState(new Set<string>());
+  const [selectedIds, setSelectedIds] = useState(new Set<number>());
+  const [hideTargets, setHideTargets] = useState<ArticleListItem[]>([]);
+  const [regeneratingIds, setRegeneratingIds] = useState(new Set<number>());
   const { message, showToast } = useToast();
 
-  const counts = countByStatus(articles);
-  const filtered = filterArticles(articles, {
-    status,
-    query,
-    category: category === ALL_CATEGORIES ? null : category,
+  const keyword = useDebouncedValue(query.trim());
+  const list = useGetArticles({
+    tab,
+    page,
+    keyword: keyword || undefined,
+    categoryId: category === ALL_CATEGORIES ? undefined : Number(category),
   });
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  // 숨기기 등으로 마지막 페이지가 비면 남은 마지막 페이지를 보여준다
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
+  const filters = useGetArticleFilters();
+  const hideArticle = useHideArticle();
+  const hideArticles = useHideArticles();
+  const restoreArticle = useRestoreArticle();
+  const restoreArticles = useRestoreArticles();
+  const regenerate = useRegenerateArticleSummary();
+
+  const articles = list.data?.articles ?? [];
+  const totalPages = Math.max(1, list.data?.totalPages ?? 1);
+  const selected = articles.filter(({ articleId }) =>
+    selectedIds.has(articleId),
   );
-  const selected = articles.filter(({ id }) => selectedIds.has(id));
+  const categoryOptions = [
+    { value: ALL_CATEGORIES, label: "카테고리 전체" },
+    ...(filters.data?.categories ?? []).map(({ categoryId, name }) => ({
+      value: String(categoryId),
+      label: name,
+    })),
+  ];
 
-  // 필터가 바뀌면 첫 페이지 · 선택 해제 (안 보이는 기사가 선택된 채 남지 않게)
-  function resetView() {
-    setPage(1);
+  // 필터 · 페이지가 바뀌면 선택을 푼다 (안 보이는 기사가 선택된 채 일괄 처리되지 않게)
+  function resetView(nextPage = 1) {
+    setPage(nextPage);
     setSelectedIds(new Set());
   }
 
-  // 페이지를 옮기면 선택을 푼다 (다른 페이지 기사가 보이지 않는 채 일괄 처리되지 않게)
-  function handlePageChange(next: number) {
-    setPage(next);
-    setSelectedIds(new Set());
-  }
-
-  // 처리한 기사만 선택에서 뺀다 (다른 행에 해 둔 선택은 그대로)
-  function updateStatus(ids: string[], next: ArticleStatus) {
-    setArticles((items) =>
-      items.map((item) =>
-        ids.includes(item.id) ? { ...item, status: next } : item,
-      ),
-    );
+  function unselect(ids: number[]) {
     setSelectedIds(
       (prev) => new Set([...prev].filter((id) => !ids.includes(id))),
     );
   }
 
-  async function handleCollect() {
-    setIsCollecting(true);
-    await fakeRequest(1200);
-    setIsCollecting(false);
-  }
-
-  async function handleRegenerate(article: Article) {
-    setRegeneratingIds((ids) => new Set(ids).add(article.id));
-    await fakeRequest();
-    setArticles((items) =>
-      items.map((item) =>
-        item.id === article.id
-          ? {
-              ...item,
-              status: "visible",
-              steps: { collect: "done", summary: "done", quiz: "done" },
-            }
-          : item,
-      ),
-    );
-    setRegeneratingIds((ids) => {
-      const next = new Set(ids);
-      next.delete(article.id);
-      return next;
-    });
-    // 상태가 바뀌어 지금 탭에서 사라질 수 있으니 선택에서 뺀다 (보이지 않는 기사가 일괄 숨김 대상에 남지 않게)
-    setSelectedIds((ids) => {
-      const next = new Set(ids);
-      next.delete(article.id);
-      return next;
+  function handleRestore(targets: ArticleListItem[]) {
+    const ids = targets.map(({ articleId }) => articleId);
+    const onError = () => showToast("복구하지 못했어요. 다시 시도해주세요.");
+    if (ids.length === 1) {
+      restoreArticle.mutate(ids[0], {
+        onSuccess: () => {
+          unselect(ids);
+          showToast("복구했어요");
+        },
+        onError,
+      });
+      return;
+    }
+    restoreArticles.mutate(ids, {
+      onSuccess: ({ skippedIds }) => {
+        unselect(ids);
+        showToast(
+          skippedIds.length
+            ? `복구했어요. ${skippedIds.length}개는 복구할 수 없어 뺐어요`
+            : "복구했어요",
+        );
+      },
+      onError,
     });
   }
 
-  // shortcut: 목데이터라 실패하지 않는다. API 연동 때 catch에서 "숨기지 못했어요. 다시 시도해주세요." 토스트 후 다시 throw (모달 유지)
-  async function handleHide() {
-    await fakeRequest();
-    updateStatus(
-      hideTargets.map(({ id }) => id),
-      "hidden",
-    );
-    setHideTargets([]);
-    showToast("숨겼어요. 앱에서는 바로 사라져요");
+  function handleRegenerate(article: ArticleListItem) {
+    const { articleId } = article;
+    setRegeneratingIds((ids) => new Set(ids).add(articleId));
+    regenerate.mutate(articleId, {
+      onSuccess: (result) => {
+        if (result.summary === "FAILED" || result.quiz === "FAILED") {
+          showToast(
+            result.failureReason ?? "재생성하지 못했어요. 다시 시도해주세요",
+          );
+        }
+        // 오류 기사는 성공하면 노출 중으로 바뀌어 지금 탭에서 사라질 수 있다
+        unselect([articleId]);
+      },
+      onError: () => showToast("재생성하지 못했어요. 다시 시도해주세요"),
+      onSettled: () =>
+        setRegeneratingIds((ids) => {
+          const next = new Set(ids);
+          next.delete(articleId);
+          return next;
+        }),
+    });
+  }
+
+  // 실패하면 토스트 후 다시 throw — 모달은 열린 채로 둔다
+  async function handleHide(reason: HideReason, memo: string) {
+    const ids = hideTargets.map(({ articleId }) => articleId);
+    const body = { reason, memo: memo || undefined };
+    try {
+      let skipped = 0;
+      if (ids.length === 1) {
+        await hideArticle.mutateAsync({ articleId: ids[0], ...body });
+      } else {
+        const result = await hideArticles.mutateAsync({
+          articleIds: ids,
+          ...body,
+        });
+        skipped = result.skippedIds.length;
+      }
+      unselect(ids);
+      setHideTargets([]);
+      showToast(
+        skipped
+          ? `숨겼어요. ${skipped}개는 숨길 수 없어 뺐어요`
+          : "숨겼어요. 앱에서는 바로 사라져요",
+      );
+    } catch (error) {
+      showToast("숨기지 못했어요. 다시 시도해주세요.");
+      throw error;
+    }
   }
 
   return (
@@ -131,24 +168,20 @@ export function ArticleListView() {
         <ChipGroup
           label="노출 상태"
           size="md"
-          value={status}
+          value={tab}
           onChange={(next) => {
-            setStatus(next);
+            setTab(next);
             resetView();
           }}
-          options={(["all", "visible", "hidden", "error"] as const).map(
-            (value) => ({
-              value,
-              label: `${value === "all" ? "전체" : STATUS_LABEL[value]} ${counts[value]}`,
-            }),
-          )}
+          options={TABS.map((value) => ({
+            value,
+            label: `${value === "ALL" ? "전체" : STATUS_LABEL[value]} ${list.data?.counts[value] ?? ""}`,
+          }))}
         />
-        <div className="flex items-center gap-3">
-          <p className="text-[12px] text-tertiary">{LAST_COLLECTED}</p>
-          <Button size="sm" isLoading={isCollecting} onClick={handleCollect}>
-            {isCollecting ? "수집 중" : "RSS 지금 수집"}
-          </Button>
-        </div>
+        {/* shortcut: 수동 수집 API가 없어 막아 둔다. API가 생기면 연결 */}
+        <Button size="sm" disabled>
+          RSS 지금 수집
+        </Button>
       </div>
 
       <div className="flex items-center justify-between">
@@ -156,6 +189,7 @@ export function ArticleListView() {
           <SearchField
             label="기사 제목 검색"
             placeholder="기사 제목 검색"
+            maxLength={100}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -165,7 +199,7 @@ export function ArticleListView() {
           <Dropdown
             label="카테고리"
             className="w-[180px]"
-            options={CATEGORY_OPTIONS}
+            options={categoryOptions}
             value={category}
             onChange={(next) => {
               setCategory(next);
@@ -175,24 +209,29 @@ export function ArticleListView() {
         </div>
         <BulkActionBar
           selectedCount={selected.length}
-          hideableCount={selected.filter((a) => a.status === "visible").length}
-          restorableCount={selected.filter((a) => a.status === "hidden").length}
+          hideableCount={selected.filter((a) => a.state === "EXPOSED").length}
+          restorableCount={selected.filter((a) => a.state === "HIDDEN").length}
           onHide={() =>
-            setHideTargets(selected.filter((a) => a.status === "visible"))
+            setHideTargets(selected.filter((a) => a.state === "EXPOSED"))
           }
           onRestore={() =>
-            updateStatus(
-              selected.filter((a) => a.status === "hidden").map((a) => a.id),
-              "visible",
-            )
+            handleRestore(selected.filter((a) => a.state === "HIDDEN"))
           }
         />
       </div>
 
       <div className="overflow-hidden rounded-md border border-grey-200 bg-white">
-        {pageItems.length > 0 ? (
+        {list.isPending ? (
+          <div className="flex flex-col gap-3 p-5">
+            {Array.from({ length: 8 }, (_, index) => (
+              <Skeleton key={index} className="h-10 w-full" />
+            ))}
+          </div>
+        ) : list.isError ? (
+          <ErrorState onRetry={() => list.refetch()} className="py-10" />
+        ) : articles.length > 0 ? (
           <ArticleTable
-            articles={pageItems}
+            articles={articles}
             selectedIds={selectedIds}
             regeneratingIds={regeneratingIds}
             onSelect={(id, checked) =>
@@ -205,11 +244,11 @@ export function ArticleListView() {
             }
             onSelectAll={(checked) =>
               setSelectedIds(
-                new Set(checked ? pageItems.map(({ id }) => id) : []),
+                new Set(checked ? articles.map((a) => a.articleId) : []),
               )
             }
             onHide={(article) => setHideTargets([article])}
-            onRestore={(article) => updateStatus([article.id], "visible")}
+            onRestore={(article) => handleRestore([article])}
             onRegenerate={handleRegenerate}
           />
         ) : (
@@ -221,7 +260,7 @@ export function ArticleListView() {
                 variant="weak"
                 className="text-primary"
                 onClick={() => {
-                  setStatus("all");
+                  setTab("ALL");
                   setQuery("");
                   setCategory(ALL_CATEGORIES);
                   resetView();
@@ -237,15 +276,11 @@ export function ArticleListView() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <p className="text-[12px] text-tertiary">
-            {currentPage} / {totalPages} 페이지 · 페이지당 {PAGE_SIZE}개
+            {page} / {totalPages} 페이지 · 페이지당 {PAGE_SIZE}개
           </p>
           <ProcessLegend />
         </div>
-        <Pagination
-          page={currentPage}
-          totalPages={totalPages}
-          onChange={handlePageChange}
-        />
+        <Pagination page={page} totalPages={totalPages} onChange={resetView} />
       </div>
 
       <HideArticleDialog

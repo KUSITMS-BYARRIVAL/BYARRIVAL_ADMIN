@@ -1,48 +1,118 @@
-/** 노출 상태 */
-export type ArticleStatus = "visible" | "hidden" | "error";
+/** 노출 상태. 탭은 EXPOSED · HIDDEN · ERROR만 쓴다 */
+export type ArticleState =
+  "EXPOSED" | "HIDDEN" | "ERROR" | "DUPLICATE" | "PROCESSING";
 
-/** 처리 단계 상태: 정상 · 실패 · 대기(앞 단계 미완료) */
-export type StepState = "done" | "failed" | "pending";
+/** 처리 단계 상태: 정상 · 실패 · 대기(앞 단계 미완료) · 건너뜀 */
+export type StepStatus = "SUCCESS" | "FAILED" | "WAITING" | "SKIPPED";
 
 export type ArticleSteps = {
-  collect: StepState;
-  summary: StepState;
-  quiz: StepState;
+  collect: StepStatus;
+  summary: StepStatus;
+  quiz: StepStatus;
 };
 
-export type Article = {
-  id: string;
+export type Difficulty = "HARD" | "EASY";
+
+export type HideReason = "COPYRIGHT" | "CORRECTION" | "QUALITY" | "ETC";
+
+export type ArticleQuiz = {
+  question: string;
+  choices: { seq: number; content: string }[];
+  /** 정답 선택지 seq */
+  answerSeq: number;
+  explanation: string;
+};
+
+export type ArticleHistory = {
+  action: "HIDE" | "RESTORE";
+  reason: HideReason | null;
+  memo: string | null;
+  adminEmail: string;
+  createdAt: string;
+};
+
+/** 기사 상세 (getArticle) */
+export type ArticleDetail = {
+  articleId: number;
+  state: ArticleState;
   title: string;
-  press: string;
-  /** RSS 파싱에 실패하면 카테고리 · 난이도를 모른다 */
-  category: string | null;
-  difficulty: "HARD" | "EASY" | null;
-  /** 예: 11/10 06:12 */
+  pressName: string;
+  categoryId: number | null;
+  categoryName: string | null;
+  difficulty: Difficulty | null;
+  originalUrl: string;
+  sourceUrl: string;
+  publishedAt: string | null;
   collectedAt: string;
-  /** 카드 담기 수(원문 조회수). 집계 전이면 null */
-  views: { cardAdds: number; originViews: number } | null;
+  serviceDate: string | null;
+  summaryOneLine: string | null;
+  summary: string[] | null;
+  keywords: string[] | null;
+  readingMinutes: number | null;
+  viewCount: number;
+  readCount: number;
   steps: ArticleSteps;
-  status: ArticleStatus;
+  quiz: ArticleQuiz | null;
+  histories: ArticleHistory[];
 };
 
-export type HistoryStep = {
-  label: string;
-  /** 예: 06:12 */
-  time: string;
-  state: StepState;
+/** 목록 탭 */
+export type ArticleTab = "ALL" | "EXPOSED" | "HIDDEN" | "ERROR";
+
+/** 기사 목록 요청 (getArticles). 페이지는 1부터, 페이지당 20개 */
+export type ArticleSearchRequest = {
+  tab?: ArticleTab;
+  page?: number;
+  keyword?: string;
+  categoryId?: number;
 };
 
-export type ArticleDetail = Article & {
-  /** 예: 2026.11.10 06:12 */
-  collectedAtFull: string;
-  /** 원문 확인 시각 (예: 11/10 09:00) */
-  originCheckedAt: string;
-  originUrl: string;
-  /** 원문이 삭제(404)되면 [원문 보기] 대신 안내 */
-  isOriginDeleted: boolean;
-  summary: { oneLine: string; lines: string[] } | null;
-  quiz: { question: string; options: string[]; answerIndex: number } | null;
-  history: HistoryStep[];
+export type ArticleFilters = {
+  pressNames: string[];
+  categories: { categoryId: number; name: string }[];
 };
 
-export type HideReason = "copyright" | "correction" | "quality" | "other";
+export type HideRequest = { reason: HideReason; memo?: string };
+
+/** 숨김 · 복구 결과 */
+export type VisibilityResult = { articleId: number; state: ArticleState };
+
+/** 일괄 숨김 · 복구 결과 (최대 100개) */
+export type BulkResult = { changedIds: number[]; skippedIds: number[] };
+
+export type RegenerateResult = {
+  articleId: number;
+  summary: "SUCCESS" | "FAILED" | "SKIPPED";
+  quiz: "SUCCESS" | "FAILED" | "SKIPPED";
+  failureReason: string | null;
+  article: ArticleDetail;
+};
+
+/**
+ * 기사 목록의 한 행
+ * shortcut: Swagger의 목록 응답 스키마가 다른 API와 이름이 겹쳐 깨져 있어 상세 응답 필드 이름으로 짐작했다. 실제 응답으로 확인 필요
+ */
+export type ArticleListItem = Pick<
+  ArticleDetail,
+  | "articleId"
+  | "state"
+  | "title"
+  | "pressName"
+  | "categoryName"
+  | "difficulty"
+  | "collectedAt"
+  | "viewCount"
+  | "readCount"
+  | "steps"
+>;
+
+/** 기사 목록 (getArticles). 탭별 건수 + 페이지 */
+export type ArticleList = {
+  counts: Record<ArticleTab, number>;
+  articles: ArticleListItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  hasNext: boolean;
+};
