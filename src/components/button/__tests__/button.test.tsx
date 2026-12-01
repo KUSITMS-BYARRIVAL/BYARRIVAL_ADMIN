@@ -1,0 +1,39 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+
+import { Button } from "../button";
+
+describe("Button", () => {
+  it("누르면 onClick을 호출한다", () => {
+    const onClick = jest.fn();
+    render(<Button onClick={onClick}>로그인</Button>);
+    fireEvent.click(screen.getByRole("button", { name: "로그인" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("disabled면 눌러도 onClick을 호출하지 않는다", () => {
+    const onClick = jest.fn();
+    render(
+      <Button disabled onClick={onClick}>
+        로그인
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "로그인" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("isLoading이면 비활성이고 눌러도 onClick을 호출하지 않는다", () => {
+    const onClick = jest.fn();
+    render(
+      <Button isLoading onClick={onClick}>
+        로그인
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "로그인" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
