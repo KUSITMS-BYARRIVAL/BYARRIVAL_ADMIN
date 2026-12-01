@@ -1,11 +1,11 @@
 import { Badge } from "@/components/badge/badge";
 import { cn } from "@/lib/cn";
-import type { Smalltalk } from "@/types/editor-pick/editor-pick.types";
+import type { EditorPickItem } from "@/types/editor-pick/editor-pick.types";
 
 import { STATUS_LABEL, STATUS_TONE } from "../_constants";
 
 type SmalltalkTableProps = {
-  smalltalks: Smalltalk[];
+  picks: EditorPickItem[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
@@ -14,7 +14,7 @@ const HEAD = "px-1.5 text-left text-[12px] font-bold text-tertiary";
 
 // Figma 스몰토크 목록: 행을 누르면 오른쪽 편집 폼에 불러온다
 export function SmalltalkTable({
-  smalltalks,
+  picks,
   selectedId,
   onSelect,
 }: SmalltalkTableProps) {
@@ -35,12 +35,13 @@ export function SmalltalkTable({
         </tr>
       </thead>
       <tbody>
-        {smalltalks.map((smalltalk, index) => {
-          const isSelected = smalltalk.id === selectedId;
+        {picks.map((pick) => {
+          const id = String(pick.editorPickId);
+          const isSelected = id === selectedId;
           return (
             <tr
-              key={smalltalk.id}
-              onClick={() => onSelect(smalltalk.id)}
+              key={id}
+              onClick={() => onSelect(id)}
               className={cn(
                 "h-[60px] cursor-pointer border-t border-grey-200 hover:bg-grey-50",
                 isSelected && "bg-green-50 hover:bg-green-50",
@@ -52,7 +53,7 @@ export function SmalltalkTable({
                   isSelected && "text-brand",
                 )}
               >
-                {index + 1}
+                {pick.order}
               </td>
               <td className="px-1.5">
                 {/* 키보드로도 고를 수 있게 상황을 버튼으로 둔다 */}
@@ -61,16 +62,19 @@ export function SmalltalkTable({
                   aria-current={isSelected}
                   className="block max-w-full truncate text-left text-[14px]/[1.4] font-medium text-strong"
                 >
-                  <span className="sr-only">{index + 1}번 </span>
-                  {smalltalk.situation ?? "직접 추가"}
+                  <span className="sr-only">
+                    {pick.order}번 {pick.article.title}
+                  </span>
+                  {/* shortcut: 상황 필드가 API에 없다. 백엔드에 요청함, 추가되면 표시 */}
+                  –
                 </button>
               </td>
               <td className="truncate px-1.5 text-[13px]/[1.4] text-secondary">
-                {smalltalk.article.title}
+                {pick.article.title}
               </td>
               <td className="pr-5 pl-1.5">
-                <Badge tone={STATUS_TONE[smalltalk.status]}>
-                  {STATUS_LABEL[smalltalk.status]}
+                <Badge tone={STATUS_TONE[pick.status]}>
+                  {STATUS_LABEL[pick.status]}
                 </Badge>
               </td>
             </tr>
