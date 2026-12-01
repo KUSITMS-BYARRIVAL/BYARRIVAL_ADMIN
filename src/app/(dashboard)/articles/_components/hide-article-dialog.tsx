@@ -7,6 +7,7 @@ import { Dialog } from "@/components/dialog/dialog";
 import { RadioGroup } from "@/components/radio-group/radio-group";
 import { Textarea } from "@/components/textarea/textarea";
 import type { HideReason } from "@/types/article/article.types";
+import { getHideMemoError } from "@/utils/get-hide-memo-error";
 
 import { HIDE_MEMO_MAX, HIDE_REASONS } from "../_constants";
 
@@ -15,7 +16,7 @@ type HideArticleDialogProps = {
   /** 숨길 기사 제목 (여러 개면 "N개 기사") */
   target: string;
   onClose: () => void;
-  /** 실패하면 throw — 모달은 열린 채로 두고 사용처가 토스트를 띄운다 */
+  /** 실패하면 throw — 모달은 열린 채로 둔다. 실패 토스트는 사용처가 throw 전에 띄운다 */
   onConfirm: (reason: HideReason, memo: string) => Promise<void>;
 };
 
@@ -37,13 +38,16 @@ function HideArticleForm({
 
   async function handleConfirm() {
     if (!reason) return;
-    if (reason === "other" && !memo.trim()) {
-      setMemoError("메모를 입력해주세요");
+    const error = getHideMemoError(reason, memo);
+    if (error) {
+      setMemoError(error);
       return;
     }
     setIsSubmitting(true);
     try {
       await onConfirm(reason, memo.trim());
+    } catch {
+      // 실패하면 모달을 그대로 둔다 (실패 토스트는 사용처가 띄운다)
     } finally {
       setIsSubmitting(false);
     }

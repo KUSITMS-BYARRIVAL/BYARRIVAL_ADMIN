@@ -20,8 +20,8 @@ type ArticleTableProps = {
   onHide: (article: Article) => void;
   onRestore: (article: Article) => void;
   onRegenerate: (article: Article) => void;
-  /** 재생성 중인 기사 (버튼 스피너) */
-  regeneratingId?: string;
+  /** 재생성 중인 기사들 (버튼 스피너) */
+  regeneratingIds: Set<string>;
 };
 
 const HEAD = "px-1.5 text-left text-[12px] font-bold text-tertiary";
@@ -36,7 +36,7 @@ export function ArticleTable({
   onHide,
   onRestore,
   onRegenerate,
-  regeneratingId,
+  regeneratingIds,
 }: ArticleTableProps) {
   const router = useRouter();
   const isAllSelected =
@@ -88,7 +88,11 @@ export function ArticleTable({
                 isSelected && "bg-green-50 hover:bg-green-50",
               )}
             >
-              <td className="pr-1.5 pl-5">
+              <td
+                className="pr-1.5 pl-5"
+                // 체크박스 둘레 여백을 눌러도 상세로 넘어가지 않게
+                onClick={(event) => event.stopPropagation()}
+              >
                 <Checkbox
                   checked={isSelected}
                   onChange={(checked) => onSelect(article.id, checked)}
@@ -148,7 +152,7 @@ export function ArticleTable({
                   onHide={onHide}
                   onRestore={onRestore}
                   onRegenerate={onRegenerate}
-                  isRegenerating={regeneratingId === article.id}
+                  isRegenerating={regeneratingIds.has(article.id)}
                 />
               </td>
             </tr>

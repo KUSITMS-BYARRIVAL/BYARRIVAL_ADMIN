@@ -58,7 +58,23 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "안쪽 버튼" }));
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("dialog").parentElement!);
+    // 창 안에서 누르고 배경에서 뗀 경우(드래그)는 닫지 않는다
+    const backdrop = screen.getByRole("dialog").parentElement!;
+    fireEvent.mouseDown(screen.getByRole("dialog"));
+    fireEvent.click(backdrop);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(backdrop);
+    fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Tab은 창 안에서만 돈다", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "열기" }));
+    const inner = screen.getByRole("button", { name: "안쪽 버튼" });
+    inner.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(inner).toHaveFocus();
   });
 });

@@ -17,7 +17,8 @@ import { QuizCard } from "./quiz-card";
 import { SummaryCard } from "./summary-card";
 
 // ADM-S03 기사 상세 + ADM-S04 숨김 모달
-// shortcut: 목데이터라 숨기기 · 재생성은 화면 상태만 바꾼다. API 연동 때 mutation과 실패 토스트로 교체
+// shortcut: 목데이터라 숨기기는 상태 배지만 바뀌고, 재생성은 스피너만 돌고 내용은 그대로다.
+// API 연동 때 mutation으로 바꾸고 실패 시 토스트("재생성하지 못했어요. 다시 시도해주세요" · "숨기지 못했어요. 다시 시도해주세요.")
 export function ArticleDetailView({ article }: { article: ArticleDetail }) {
   const [status, setStatus] = useState(article.status);
   const [isOriginMissing, setIsOriginMissing] = useState(false);

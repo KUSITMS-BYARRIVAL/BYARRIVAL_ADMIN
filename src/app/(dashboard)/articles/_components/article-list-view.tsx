@@ -39,7 +39,7 @@ export function ArticleListView() {
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const [hideTargets, setHideTargets] = useState<Article[]>([]);
   const [isCollecting, setIsCollecting] = useState(false);
-  const [regeneratingId, setRegeneratingId] = useState<string>();
+  const [regeneratingIds, setRegeneratingIds] = useState(new Set<string>());
   const { message, showToast } = useToast();
 
   const counts = countByStatus(articles);
@@ -49,7 +49,12 @@ export function ArticleListView() {
     category: category === ALL_CATEGORIES ? null : category,
   });
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // 숨기기 등으로 마지막 페이지가 비면 남은 마지막 페이지를 보여준다
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
   const selected = articles.filter(({ id }) => selectedIds.has(id));
 
   // 필터가 바뀌면 첫 페이지 · 선택 해제 (안 보이는 기사가 선택된 채 남지 않게)
@@ -58,13 +63,22 @@ export function ArticleListView() {
     setSelectedIds(new Set());
   }
 
+  // 페이지를 옮기면 선택을 푼다 (다른 페이지 기사가 보이지 않는 채 일괄 처리되지 않게)
+  function handlePageChange(next: number) {
+    setPage(next);
+    setSelectedIds(new Set());
+  }
+
+  // 처리한 기사만 선택에서 뺀다 (다른 행에 해 둔 선택은 그대로)
   function updateStatus(ids: string[], next: ArticleStatus) {
     setArticles((items) =>
       items.map((item) =>
         ids.includes(item.id) ? { ...item, status: next } : item,
       ),
     );
-    setSelectedIds(new Set());
+    setSelectedIds(
+      (prev) => new Set([...prev].filter((id) => !ids.includes(id))),
+    );
   }
 
   async function handleCollect() {
@@ -74,7 +88,7 @@ export function ArticleListView() {
   }
 
   async function handleRegenerate(article: Article) {
-    setRegeneratingId(article.id);
+    setRegeneratingIds((ids) => new Set(ids).add(article.id));
     await fakeRequest();
     setArticles((items) =>
       items.map((item) =>
@@ -87,9 +101,14 @@ export function ArticleListView() {
           : item,
       ),
     );
-    setRegeneratingId(undefined);
+    setRegeneratingIds((ids) => {
+      const next = new Set(ids);
+      next.delete(article.id);
+      return next;
+    });
   }
 
+  // shortcut: 목데이터라 실패하지 않는다. API 연동 때 catch에서 "숨기지 못했어요. 다시 시도해주세요." 토스트 후 다시 throw (모달 유지)
   async function handleHide() {
     await fakeRequest();
     updateStatus(
@@ -169,7 +188,7 @@ export function ArticleListView() {
           <ArticleTable
             articles={pageItems}
             selectedIds={selectedIds}
-            regeneratingId={regeneratingId}
+            regeneratingIds={regeneratingIds}
             onSelect={(id, checked) =>
               setSelectedIds((ids) => {
                 const next = new Set(ids);
@@ -212,11 +231,15 @@ export function ArticleListView() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <p className="text-[12px] text-tertiary">
-            {page} / {totalPages} 페이지 · 페이지당 {PAGE_SIZE}개
+            {currentPage} / {totalPages} 페이지 · 페이지당 {PAGE_SIZE}개
           </p>
           <ProcessLegend />
         </div>
-        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        <Pagination
+          page={currentPage}
+          totalPages={totalPages}
+          onChange={handlePageChange}
+        />
       </div>
 
       <HideArticleDialog
