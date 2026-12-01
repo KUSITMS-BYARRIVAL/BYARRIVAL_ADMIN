@@ -6,15 +6,13 @@ import { Badge } from "@/components/badge/badge";
 import { Button } from "@/components/button/button";
 import { Dropdown } from "@/components/dropdown/dropdown";
 import { Textarea } from "@/components/textarea/textarea";
-import type { Smalltalk } from "@/types/editor-pick/editor-pick.types";
+import type {
+  Smalltalk,
+  SmalltalkInput,
+} from "@/types/editor-pick/editor-pick.types";
 import { getSmalltalkErrors } from "@/utils/get-smalltalk-errors";
 
 import { MESSAGE_MAX } from "../_constants";
-
-export type SmalltalkInput = {
-  article: { id: string; title: string };
-  message: string;
-};
 
 type SmalltalkFormProps = {
   /** 없으면 [직접 추가] 빈 폼 */
@@ -53,7 +51,8 @@ export function SmalltalkForm({
     const next = getSmalltalkErrors(articleId, message);
     setErrors(next);
     if (next.article || next.message) return;
-    const article = options.find(({ value }) => value === articleId)!;
+    const article = options.find(({ value }) => value === articleId);
+    if (!article) return;
     setIsSaving(true);
     try {
       await onSave({

@@ -12,3 +12,6 @@ export type Smalltalk = {
   /** RSS 수집 후 자동 생성됐으면 true, 직접 추가했으면 false */
   isGenerated: boolean;
 };
+
+/** 편집 폼에서 저장하는 값 */
+export type SmalltalkInput = Pick<Smalltalk, "article" | "message">;

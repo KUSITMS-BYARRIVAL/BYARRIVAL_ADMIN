@@ -8,6 +8,7 @@ import { Dialog } from "@/components/dialog/dialog";
 type DeleteSmalltalkDialogProps = {
   open: boolean;
   onClose: () => void;
+  /** 실패하면 throw — 모달은 열린 채로 둔다. 실패 토스트는 사용처가 throw 전에 띄운다 */
   onConfirm: () => Promise<void>;
 };
 
@@ -23,6 +24,8 @@ export function DeleteSmalltalkDialog({
     setIsDeleting(true);
     try {
       await onConfirm();
+    } catch {
+      // 실패하면 모달을 그대로 둔다
     } finally {
       setIsDeleting(false);
     }

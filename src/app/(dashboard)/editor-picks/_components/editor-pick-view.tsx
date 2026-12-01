@@ -13,10 +13,13 @@ import {
   EXPOSURE_DATES,
   SMALLTALKS,
 } from "@/mocks/editor-picks";
-import type { Smalltalk } from "@/types/editor-pick/editor-pick.types";
+import type {
+  Smalltalk,
+  SmalltalkInput,
+} from "@/types/editor-pick/editor-pick.types";
 
 import { DeleteSmalltalkDialog } from "./delete-smalltalk-dialog";
-import { SmalltalkForm, type SmalltalkInput } from "./smalltalk-form";
+import { SmalltalkForm } from "./smalltalk-form";
 import { SmalltalkTable } from "./smalltalk-table";
 
 const VISIBLE_ARTICLES = ARTICLES.filter(({ status }) => status === "visible");
@@ -65,16 +68,17 @@ export function EditorPickView() {
           isGenerated: false,
         },
       ]);
-      setSelectedId(id);
+      // 저장하는 동안 다른 행 · 날짜로 옮겼으면 그 선택을 유지한다
+      setSelectedId((current) => (current === NEW ? id : current));
     }
     showToast("저장했어요");
   }
 
   async function handleDelete() {
+    const deletedId = selectedId;
     await fakeRequest();
-    const rest = smalltalks.filter(({ id }) => id !== selectedId);
-    updateList(() => rest);
-    setSelectedId(rest[0]?.id ?? null);
+    updateList((items) => items.filter(({ id }) => id !== deletedId));
+    setSelectedId(smalltalks.find(({ id }) => id !== deletedId)?.id ?? null);
     setIsDeleteOpen(false);
     showToast("삭제했어요");
   }

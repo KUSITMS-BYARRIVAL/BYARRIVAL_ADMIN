@@ -59,9 +59,9 @@ export function SmalltalkTable({
                 <button
                   type="button"
                   aria-current={isSelected}
-                  aria-label={`${index + 1}번 스몰토크 편집`}
-                  className="truncate text-[14px]/[1.4] font-medium text-strong"
+                  className="block max-w-full truncate text-left text-[14px]/[1.4] font-medium text-strong"
                 >
+                  <span className="sr-only">{index + 1}번 </span>
                   {smalltalk.situation ?? "직접 추가"}
                 </button>
               </td>
