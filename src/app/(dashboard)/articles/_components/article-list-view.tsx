@@ -106,6 +106,12 @@ export function ArticleListView() {
       next.delete(article.id);
       return next;
     });
+    // 상태가 바뀌어 지금 탭에서 사라질 수 있으니 선택에서 뺀다 (보이지 않는 기사가 일괄 숨김 대상에 남지 않게)
+    setSelectedIds((ids) => {
+      const next = new Set(ids);
+      next.delete(article.id);
+      return next;
+    });
   }
 
   // shortcut: 목데이터라 실패하지 않는다. API 연동 때 catch에서 "숨기지 못했어요. 다시 시도해주세요." 토스트 후 다시 throw (모달 유지)
