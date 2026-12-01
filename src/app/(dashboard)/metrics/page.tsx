@@ -46,7 +46,7 @@ export default function MetricsOverviewPage() {
             {CONDITION_RATIOS.map(({ label, percent }) => (
               <li key={label} className="flex items-center gap-3 text-[12px]">
                 <span className="w-8 shrink-0 text-secondary">{label}</span>
-                <ProgressBar value={percent} className="flex-1" />
+                <ProgressBar value={percent} label={label} className="flex-1" />
                 <span className="w-9 shrink-0 text-right font-medium">
                   {percent}%
                 </span>

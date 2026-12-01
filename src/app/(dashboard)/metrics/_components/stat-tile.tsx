@@ -16,7 +16,11 @@ export function StatTile({ label, value, progress, note }: StatTileProps) {
       <p className="text-[12px] text-secondary">{label}</p>
       <p className="text-[22px] leading-tight font-bold">{value}</p>
       {progress !== undefined && (
-        <ProgressBar value={progress} className="h-[9px] bg-grey-200" />
+        <ProgressBar
+          value={progress}
+          label={label}
+          className="h-[9px] bg-grey-200"
+        />
       )}
       {note && <p className="text-[10px] text-tertiary">{note}</p>}
     </div>

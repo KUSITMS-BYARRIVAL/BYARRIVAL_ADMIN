@@ -24,6 +24,18 @@ export function MetricsTabs() {
   return <Tabs label="지표 종류" items={items} activeHref={active?.href} />;
 }
 
+// 주소의 기간을 읽기 전 잠깐 보이는 자리 표시. 이때 링크로 이동하면 ?period가 빠지므로 누를 수 없는 글자로만 둔다
 export function MetricsTabsFallback() {
-  return <Tabs label="지표 종류" items={TABS} />;
+  return (
+    <div aria-hidden className="flex">
+      {TABS.map((tab) => (
+        <span
+          key={tab.href}
+          className="border-b border-transparent px-4 pt-[5px] pb-2 text-[14px]/[1.4] font-medium text-grey-500"
+        >
+          {tab.label}
+        </span>
+      ))}
+    </div>
+  );
 }

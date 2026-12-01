@@ -14,11 +14,23 @@ function renderTooltip() {
 describe("Tooltip", () => {
   it("마우스를 올리면 열리고 벗어나면 닫힌다", () => {
     const trigger = renderTooltip();
-    fireEvent.mouseEnter(trigger.parentElement!);
+    fireEvent.mouseEnter(trigger);
     expect(screen.getByRole("tooltip")).toHaveTextContent(
       "앱을 보고 있을 때 온 푸시는 기록되지 않아요",
     );
-    fireEvent.mouseLeave(trigger.parentElement!);
+    fireEvent.mouseLeave(trigger);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("포커스한 채 마우스만 떠나면 열린 채로 둔다", () => {
+    const trigger = renderTooltip();
+    fireEvent.focus(trigger);
+    fireEvent.mouseEnter(trigger);
+    fireEvent.mouseLeave(trigger);
+    expect(trigger).toHaveAccessibleDescription(
+      "앱을 보고 있을 때 온 푸시는 기록되지 않아요",
+    );
+    fireEvent.blur(trigger);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 

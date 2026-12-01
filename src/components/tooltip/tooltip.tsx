@@ -18,18 +18,27 @@ type TooltipProps = {
 
 // Figma 검은 말풍선: 마우스를 올리거나 누르면 열리고, 벗어나거나 다른 곳을 누르면 닫힌다
 // 클릭으로도 여는 이유: Safari는 버튼을 눌러도 포커스를 주지 않아 focus만으로는 열리지 않는다
+// 마우스 올림 · 포커스 · 클릭을 따로 기억해 셋 다 풀렸을 때만 닫는다 (포커스한 채 마우스만 떠나도 열려 있게)
 export function Tooltip({ content, children }: TooltipProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  const isOpen = isHovered || isFocused || isPinned;
   const rootRef = useRef<HTMLSpanElement>(null);
   const tooltipId = useId();
 
   useEffect(() => {
     if (!isOpen) return;
+    function close() {
+      setIsHovered(false);
+      setIsFocused(false);
+      setIsPinned(false);
+    }
     function handlePointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) close();
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") close();
     }
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
@@ -43,11 +52,11 @@ export function Tooltip({ content, children }: TooltipProps) {
     <span
       ref={rootRef}
       className="relative inline-flex"
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
-      onFocus={() => setIsOpen(true)}
-      onBlur={() => setIsOpen(false)}
-      onClick={() => setIsOpen(true)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
+      onClick={() => setIsPinned(true)}
     >
       {/* 포커스를 받는 대상에 연결해야 스크린리더가 말풍선 내용을 함께 읽는다 */}
       {cloneElement(children, {
