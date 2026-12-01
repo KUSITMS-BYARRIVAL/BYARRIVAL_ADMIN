@@ -32,13 +32,13 @@ export function TextField({
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
         className={cn(
-          "h-12 rounded-xl border border-grey-200 bg-white px-3.5 text-[14px]/[1.4] outline-hidden focus:border-primary",
-          error && "border-danger focus:border-danger",
+          "h-12 rounded-[12px] border border-grey-200 bg-white px-3.5 text-[14px]/[1.4] outline-hidden focus:border-grey-800",
+          error && "border-red-500 focus:border-red-500",
         )}
       />
       {error && (
         // 제출 시 생기는 오류라 입력창에 포커스가 없어도 스크린리더가 읽도록 alert
-        <p id={errorId} role="alert" className="text-[12px]/[1.4] text-danger">
+        <p id={errorId} role="alert" className="text-caption1-r text-danger">
           {error}
         </p>
       )}

@@ -22,10 +22,10 @@ export function Button({
       disabled={disabled || isLoading}
       aria-busy={isLoading}
       className={cn(
-        "flex h-12 items-center justify-center gap-[7px] rounded-2xl bg-primary px-5 text-[14px]/[1.4] font-bold text-white",
-        "disabled:bg-disabled disabled:text-tertiary",
+        "flex h-12 items-center justify-center gap-[7px] rounded-md bg-btn-neutral px-5 text-[14px]/[1.4] font-bold text-on-fill-default",
+        "disabled:bg-btn-disabled disabled:text-tertiary",
         // 로딩도 disabled지만 색은 그대로 둔다
-        isLoading && "disabled:bg-primary disabled:text-white",
+        isLoading && "disabled:bg-btn-neutral disabled:text-on-fill-default",
         className,
       )}
       {...props}

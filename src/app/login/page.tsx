@@ -22,7 +22,7 @@ const STATION_POSITIONS = [
 // ADM-S01 어드민 로그인
 export default function LoginPage() {
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-surface">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-default">
       <div
         aria-hidden
         className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-green-200"
@@ -39,7 +39,7 @@ export default function LoginPage() {
         ))}
       </div>
 
-      <section className="relative flex w-full max-w-[440px] flex-col items-center gap-5 rounded-3xl border border-grey-200 bg-white p-10">
+      <section className="relative flex w-full max-w-[440px] flex-col items-center gap-5 rounded-xl border border-grey-200 bg-white p-10">
         <h1 className="flex items-center gap-3">
           <Image src={appIcon} alt="" width={56} height={56} />
           <Image src={logo} alt="도착까지" width={120} height={34} />

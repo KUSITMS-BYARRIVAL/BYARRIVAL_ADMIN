@@ -34,7 +34,7 @@ export function SidebarMenu({ activeHref }: { activeHref?: string }) {
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex h-11 items-center rounded-xl pr-3 pl-[52px] text-[15px]/[1.4] font-medium text-secondary",
+                  "relative flex h-11 items-center rounded-[12px] pr-3 pl-[52px] text-[15px]/[1.4] font-medium text-secondary",
                   isActive && "bg-green-100 font-bold text-brand",
                 )}
               >

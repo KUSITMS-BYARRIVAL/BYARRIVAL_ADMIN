@@ -26,11 +26,8 @@ export function Sidebar() {
 
       {/* shortcut: 계정 정보 · 로그아웃은 인증 연동 전 고정 값. 연동 때 로그인한 운영자 정보로 교체 */}
       <div className="mt-auto flex flex-col items-start gap-[5px] px-2">
-        <p className="text-[12px]/[1.4] text-tertiary">ops@dochak.kr</p>
-        <button
-          type="button"
-          className="text-[12px]/[1.4] font-medium text-secondary"
-        >
+        <p className="text-caption1-r text-tertiary">ops@dochak.kr</p>
+        <button type="button" className="text-caption1-m text-secondary">
           로그아웃
         </button>
       </div>

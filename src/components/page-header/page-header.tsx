@@ -8,9 +8,7 @@ type PageHeaderProps = {
 export function PageHeader({ breadcrumb, title }: PageHeaderProps) {
   return (
     <header className="flex flex-col gap-[3px]">
-      <p className="text-[12px]/[1.4] text-tertiary">
-        {breadcrumb.join(" > ")}
-      </p>
+      <p className="text-caption1-r text-tertiary">{breadcrumb.join(" > ")}</p>
       <h1 className="text-[22px]/[1.4] font-bold text-strong">{title}</h1>
     </header>
   );
