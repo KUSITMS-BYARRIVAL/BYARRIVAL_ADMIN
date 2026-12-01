@@ -4,6 +4,7 @@
 @theme {
   --font-sans: var(--font-pretendard);
 
+  --color-strong: #1b1b1b;
   --color-primary: #292929;
   --color-secondary: rgb(41 41 41 / 0.7);
   --color-tertiary: rgb(41 41 41 / 0.46);
