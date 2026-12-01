@@ -14,7 +14,12 @@ export function ErrorState({ onRetry, className }: ErrorStateProps) {
       className={cn("flex flex-col items-center gap-3 py-6", className)}
     >
       <p className="text-[13px] text-tertiary">불러오지 못했어요</p>
-      <Button type="button" variant="weak" onClick={onRetry}>
+      <Button
+        type="button"
+        variant="weak"
+        className="text-primary"
+        onClick={onRetry}
+      >
         다시 시도
       </Button>
     </div>

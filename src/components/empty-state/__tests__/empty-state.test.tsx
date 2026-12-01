@@ -15,4 +15,16 @@ describe("EmptyState", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("기간을 넓혀서 확인해 보세요")).toBeInTheDocument();
   });
+
+  it("action으로 넘긴 버튼을 보여준다", () => {
+    render(
+      <EmptyState
+        title="조건에 맞는 기사가 없어요"
+        action={<button type="button">필터 초기화</button>}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "필터 초기화" }),
+    ).toBeInTheDocument();
+  });
 });
