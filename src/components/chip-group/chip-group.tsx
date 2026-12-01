@@ -10,6 +10,8 @@ type ChipGroupProps<T extends string> = {
   onChange: (value: T) => void;
   /** 스크린리더용 그룹 이름 (예: 컨디션) */
   label: string;
+  /** sm: 글자 높이 · md: 36px (기사 상태 탭) */
+  size?: "sm" | "md";
 };
 
 const STEP: Record<string, number> = {
@@ -26,6 +28,7 @@ export function ChipGroup<T extends string>({
   value,
   onChange,
   label,
+  size = "sm",
 }: ChipGroupProps<T>) {
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -61,6 +64,7 @@ export function ChipGroup<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               "rounded-full border border-grey-200 bg-white px-4 text-[14px]/[1.4] font-medium text-tertiary",
+              size === "md" && "h-9",
               isSelected &&
                 "border-transparent bg-green-opacity-100 font-bold text-brand",
             )}

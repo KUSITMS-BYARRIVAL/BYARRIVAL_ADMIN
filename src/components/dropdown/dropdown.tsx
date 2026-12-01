@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 
+import chevronDown from "@/assets/images/chevron-down.svg";
 import { cn } from "@/lib/cn";
 
 type DropdownProps<T extends string> = {
@@ -10,6 +12,8 @@ type DropdownProps<T extends string> = {
   onChange: (value: T) => void;
   /** 스크린리더용 이름 (예: 기간). "기간, 최근 30일"처럼 고른 값과 함께 읽힌다 */
   label: string;
+  /** 필드 너비 등 (기본 149px) */
+  className?: string;
 };
 
 // Figma field + options: 누르면 목록이 열리고 항목을 고르면 닫힌다
@@ -19,6 +23,7 @@ export function Dropdown<T extends string>({
   value,
   onChange,
   label,
+  className,
 }: DropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -72,9 +77,13 @@ export function Dropdown<T extends string>({
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex h-11 w-[149px] items-center rounded-[12px] border border-grey-200 bg-white px-3.5 text-[14px]/[1.4]"
+        className={cn(
+          "flex h-11 w-[149px] items-center justify-between rounded-[12px] border border-grey-200 bg-white px-3.5 text-[14px]/[1.4]",
+          className,
+        )}
       >
         <span id={valueId}>{selected?.label}</span>
+        <Image src={chevronDown} alt="" width={12} height={12} />
       </button>
       {isOpen && (
         // 필드는 보통 줄 오른쪽 끝에 있어 목록을 오른쪽에 맞춘다
