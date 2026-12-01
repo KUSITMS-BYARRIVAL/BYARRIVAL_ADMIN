@@ -23,7 +23,6 @@ import { SmalltalkForm } from "./smalltalk-form";
 import { SmalltalkTable } from "./smalltalk-table";
 
 const VISIBLE_ARTICLES = ARTICLES.filter(({ status }) => status === "visible");
-const NEW = "new";
 
 // ADM-S05 에디터 픽: 노출일 · [직접 추가] · 스몰토크 목록 · 편집 폼
 // shortcut: 목데이터를 화면 상태로 들고 저장 · 삭제를 흉내 낸다. 실패 토스트 · 불러오기 실패(ErrorState)는 API 연동 때 Query 훅과 함께 연결
@@ -31,7 +30,7 @@ export function EditorPickView() {
   const [date, setDate] = useState(DEFAULT_EXPOSURE_DATE);
   const [smalltalksByDate, setSmalltalksByDate] = useState(SMALLTALKS);
   const smalltalks = smalltalksByDate[date] ?? [];
-  // 행 id 또는 직접 추가(NEW). 처음엔 첫 행을 연다
+  // 행 id 또는 직접 추가 초안 id(목록에 없음). 처음엔 첫 행을 연다
   const [selectedId, setSelectedId] = useState<string | null>(
     smalltalks[0]?.id ?? null,
   );
@@ -47,6 +46,7 @@ export function EditorPickView() {
   }
 
   async function handleSave(input: SmalltalkInput) {
+    const savingId = selectedId;
     await fakeRequest();
     if (selected) {
       updateList((items) =>
@@ -69,7 +69,7 @@ export function EditorPickView() {
         },
       ]);
       // 저장하는 동안 다른 행 · 날짜로 옮겼으면 그 선택을 유지한다
-      setSelectedId((current) => (current === NEW ? id : current));
+      setSelectedId((current) => (current === savingId ? id : current));
     }
     showToast("저장했어요");
   }
@@ -96,7 +96,10 @@ export function EditorPickView() {
             setSelectedId(smalltalksByDate[next]?.[0]?.id ?? null);
           }}
         />
-        <Button variant="weak" onClick={() => setSelectedId(NEW)}>
+        <Button
+          variant="weak"
+          onClick={() => setSelectedId(`draft-${crypto.randomUUID()}`)}
+        >
           직접 추가
         </Button>
       </div>
