@@ -12,7 +12,12 @@ export const metadata: Metadata = {
 };
 
 // 노선 위 역 위치 (화면 폭 1440 기준 120 · 360 · 1080 · 1320px)
-const STATION_LEFTS = ["8.333%", "25%", "75%", "91.667%"];
+const STATION_POSITIONS = [
+  "left-[8.333%]",
+  "left-1/4",
+  "left-3/4",
+  "left-[91.667%]",
+];
 
 // ADM-S01 어드민 로그인
 export default function LoginPage() {
@@ -22,20 +27,19 @@ export default function LoginPage() {
         aria-hidden
         className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-green-200"
       >
-        {STATION_LEFTS.map((left) => (
+        {STATION_POSITIONS.map((position) => (
           <Image
-            key={left}
+            key={position}
             src={station}
             alt=""
             width={24}
             height={24}
-            className="absolute top-1/2 -translate-1/2"
-            style={{ left }}
+            className={`absolute top-1/2 -translate-1/2 ${position}`}
           />
         ))}
       </div>
 
-      <section className="relative flex w-[440px] flex-col items-center gap-5 rounded-3xl border border-grey-200 bg-white p-10">
+      <section className="relative flex w-full max-w-[440px] flex-col items-center gap-5 rounded-3xl border border-grey-200 bg-white p-10">
         <h1 className="flex items-center gap-3">
           <Image src={appIcon} alt="" width={56} height={56} />
           <Image src={logo} alt="도착까지" width={120} height={34} />

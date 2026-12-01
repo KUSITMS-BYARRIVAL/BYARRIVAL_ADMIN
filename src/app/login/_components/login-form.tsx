@@ -4,8 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/button/button";
 import { TextField } from "@/components/text-field/text-field";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isValidEmail } from "@/utils/is-valid-email";
 
 export function LoginForm() {
   const [emailError, setEmailError] = useState<string>();
@@ -15,9 +14,7 @@ export function LoginForm() {
     event.preventDefault();
     const email = new FormData(event.currentTarget).get("email");
     setEmailError(
-      EMAIL_PATTERN.test(String(email))
-        ? undefined
-        : "이메일 형식을 확인해주세요",
+      isValidEmail(String(email)) ? undefined : "이메일 형식을 확인해주세요",
     );
   }
 

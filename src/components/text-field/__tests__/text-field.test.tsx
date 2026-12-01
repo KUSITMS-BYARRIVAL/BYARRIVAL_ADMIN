@@ -17,6 +17,9 @@ describe("TextField", () => {
     const input = screen.getByLabelText("이메일");
     expect(input).toBeInvalid();
     expect(input).toHaveAccessibleDescription("이메일 형식을 확인해주세요");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "이메일 형식을 확인해주세요",
+    );
   });
 
   it("error가 없으면 문구가 없고 invalid가 아니다", () => {

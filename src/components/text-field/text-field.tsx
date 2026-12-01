@@ -27,17 +27,18 @@ export function TextField({
         {label}
       </label>
       <input
+        {...props}
         id={id}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
         className={cn(
-          "h-12 rounded-xl border border-grey-200 bg-white px-3.5 text-[14px]/[1.4] outline-none focus:border-primary",
+          "h-12 rounded-xl border border-grey-200 bg-white px-3.5 text-[14px]/[1.4] outline-hidden focus:border-primary",
           error && "border-danger focus:border-danger",
         )}
-        {...props}
       />
       {error && (
-        <p id={errorId} className="text-[12px]/[1.4] text-danger">
+        // 제출 시 생기는 오류라 입력창에 포커스가 없어도 스크린리더가 읽도록 alert
+        <p id={errorId} role="alert" className="text-[12px]/[1.4] text-danger">
           {error}
         </p>
       )}
