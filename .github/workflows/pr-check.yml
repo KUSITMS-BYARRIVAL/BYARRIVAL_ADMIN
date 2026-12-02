@@ -25,7 +25,7 @@ jobs:
       # CI에서는 Git 훅 설치가 필요 없음
       HUSKY: 0
       # 프록시 목적지 API 호스트. 없으면 next.config.ts의 rewrites가 typegen · build 때 에러를 던진다
-      API_BASE_URL: https://1.201.111.107
+      API_BASE_URL: https://api.byarrival.kr
     steps:
       - name: Checkout
         uses: actions/checkout@v5
