@@ -53,6 +53,7 @@ export function NoticeContentFields({
           ref={titleRef}
           label="제목"
           isLabelHidden
+          aria-required
           placeholder="제목을 입력해 주세요"
           counterMax={NOTICE_TITLE_MAX}
           value={title}
@@ -62,6 +63,7 @@ export function NoticeContentFields({
         <Textarea
           label="본문"
           isLabelHidden
+          aria-required
           placeholder="본문을 입력해 주세요"
           maxLength={NOTICE_BODY_MAX}
           value={body}

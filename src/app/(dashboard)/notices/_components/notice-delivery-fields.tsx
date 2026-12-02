@@ -51,6 +51,7 @@ export function NoticeDeliveryFields({
           <TextField
             label="공지사항 주소"
             isLabelHidden
+            aria-required
             placeholder="https://"
             maxLength={500}
             value={url}

@@ -31,6 +31,8 @@ describe("getNoticeErrors", () => {
       getNoticeErrors({ ...VALID, isNoticeScreen: true, url }, NOW).url;
     expect(errorOf("")).toBe("https://로 시작하는 주소를 입력해 주세요");
     expect(errorOf("http://dochak.kr")).toBeDefined();
+    expect(errorOf("https:///notice")).toBeDefined();
+    expect(errorOf("https://")).toBeDefined();
     expect(errorOf(" https://dochak.kr/notice/1 ")).toBeUndefined();
   });
 
