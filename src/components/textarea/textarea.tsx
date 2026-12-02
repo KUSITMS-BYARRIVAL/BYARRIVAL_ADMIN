@@ -4,6 +4,8 @@ import { cn } from "@/lib/cn";
 
 type TextareaProps = Omit<ComponentProps<"textarea">, "value"> & {
   label: string;
+  /** 라벨을 화면에서 숨기고 스크린리더에만 읽힌다 (묶음 제목이 따로 있을 때) */
+  isLabelHidden?: boolean;
   /** 라벨 옆 회색 안내 (예: (기타 선택 시 필수)) */
   hint?: string;
   value: string;
@@ -15,6 +17,7 @@ type TextareaProps = Omit<ComponentProps<"textarea">, "value"> & {
 // Figma textarea: 라벨 · 여러 줄 입력 · 글자 수(n / 최대)
 export function Textarea({
   label,
+  isLabelHidden = false,
   hint,
   value,
   maxLength,
@@ -27,7 +30,10 @@ export function Textarea({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={id} className="flex items-center gap-1.5">
+      <label
+        htmlFor={id}
+        className={cn("flex items-center gap-1.5", isLabelHidden && "sr-only")}
+      >
         <span className="text-[13px] font-bold text-secondary">{label}</span>
         {hint && <span className="text-[12px] text-tertiary">{hint}</span>}
       </label>

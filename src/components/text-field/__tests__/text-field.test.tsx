@@ -28,4 +28,18 @@ describe("TextField", () => {
     expect(input).toBeValid();
     expect(input).not.toHaveAccessibleDescription();
   });
+
+  it("counterMax가 있으면 글자 수를 보여주고, 라벨을 숨겨도 이름으로 찾을 수 있다", () => {
+    render(
+      <TextField
+        label="제목"
+        isLabelHidden
+        counterMax={20}
+        value="도착까지 이용 안내"
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("textbox", { name: "제목" })).toBeInTheDocument();
+    expect(screen.getByText("10 / 20")).toBeInTheDocument();
+  });
 });
