@@ -5,6 +5,7 @@ import type {
   ArticleFilters,
   ArticleList,
   ArticleSearchRequest,
+  BatchRefresh,
   BulkResult,
   HideRequest,
   RegenerateResult,
@@ -64,6 +65,16 @@ export const articleService = {
       // AI를 불러 수십 초까지 걸린다 (Swagger 설명)
       { timeout: 90000 },
     );
+    return res.data.data;
+  },
+  getRefreshStatus: async () => {
+    const res =
+      await baseApi.get<ApiResponse<BatchRefresh>>("/articles/refresh");
+    return res.data.data;
+  },
+  refresh: async () => {
+    const res =
+      await baseApi.post<ApiResponse<BatchRefresh>>("/articles/refresh");
     return res.data.data;
   },
 };

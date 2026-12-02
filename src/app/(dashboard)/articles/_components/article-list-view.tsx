@@ -31,6 +31,7 @@ import { ArticleTable } from "./article-table";
 import { BulkActionBar } from "./bulk-action-bar";
 import { HideArticleDialog } from "./hide-article-dialog";
 import { ProcessLegend } from "./process-status";
+import { RefreshArticlesButton } from "./refresh-articles-button";
 
 const ALL_CATEGORIES = "all";
 const TABS: ArticleTab[] = ["ALL", "EXPOSED", "HIDDEN", "ERROR"];
@@ -184,10 +185,7 @@ export function ArticleListView() {
             label: `${value === "ALL" ? "전체" : STATUS_LABEL[value]} ${list.data?.counts[TAB_COUNT_KEY[value]] ?? ""}`,
           }))}
         />
-        {/* shortcut: 수동 수집 API가 없어 막아 둔다. API가 생기면 연결 */}
-        <Button size="sm" disabled>
-          RSS 지금 수집
-        </Button>
+        <RefreshArticlesButton onToast={showToast} />
       </div>
 
       <div className="flex items-center justify-between">

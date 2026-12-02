@@ -122,3 +122,20 @@ export type ArticleList = {
   totalPages: number;
   hasNext: boolean;
 };
+
+/** 다음 서비스일 기사 새로고침(RSS 수집 배치) 상태 */
+export type BatchRefresh = {
+  /** 새로고침 대상 서비스일 */
+  serviceDate: string;
+  status: "NONE" | "RUNNING" | "COMPLETED" | "FAILED";
+  /** NONE이면 null */
+  startedAt: string | null;
+  /** 실행 중이거나 NONE이면 null */
+  finishedAt: string | null;
+  /** COMPLETED일 때만 */
+  recommendableCount: number | null;
+  /** FAILED일 때만 */
+  failureReason: string | null;
+  /** 가장 최근에 성공한 배치의 시작 시각. 없으면 null */
+  lastCollectedAt: string | null;
+};
