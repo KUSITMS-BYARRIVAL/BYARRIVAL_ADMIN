@@ -36,4 +36,17 @@ describe("filterSendHistory", () => {
     });
     expect(result.map(({ id }) => id)).toEqual(["mid"]);
   });
+
+  it("예약 건은 종료일 뒤라도 남긴다", () => {
+    const scheduled = {
+      ...item("future", "EVENT", "2026-12-01T09:00:00"),
+      status: "SCHEDULED" as const,
+    };
+    const result = filterSendHistory([...ITEMS, scheduled], {
+      kind: null,
+      from: new Date(2026, 10, 5),
+      to: new Date(2026, 10, 10),
+    });
+    expect(result.map(({ id }) => id)).toEqual(["future", "new", "mid"]);
+  });
 });

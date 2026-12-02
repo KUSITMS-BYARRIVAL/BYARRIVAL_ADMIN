@@ -1,4 +1,4 @@
-import { getCalendarWeeks, isSameDay } from "../get-calendar-weeks";
+import { getCalendarWeeks } from "../get-calendar-weeks";
 
 describe("getCalendarWeeks", () => {
   it("2026년 11월은 일요일에 시작해 5주, 끝은 빈칸으로 채운다", () => {
@@ -20,16 +20,5 @@ describe("getCalendarWeeks", () => {
     const [first] = getCalendarWeeks(2026, 11);
     expect(first.slice(0, 2)).toEqual([null, null]);
     expect(first[2]?.getDate()).toBe(1);
-  });
-});
-
-describe("isSameDay", () => {
-  it("시각이 달라도 날짜가 같으면 true", () => {
-    expect(
-      isSameDay(new Date(2026, 10, 11, 8), new Date(2026, 10, 11, 23)),
-    ).toBe(true);
-    expect(isSameDay(new Date(2026, 10, 11), new Date(2026, 10, 12))).toBe(
-      false,
-    );
   });
 });

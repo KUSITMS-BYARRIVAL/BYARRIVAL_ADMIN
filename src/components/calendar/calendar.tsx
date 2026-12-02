@@ -11,6 +11,8 @@ type CalendarProps = {
   /** 처음 보여줄 달 (그 달의 아무 날) */
   initialMonth: Date;
   isSelected: (date: Date) => boolean;
+  /** 기간 선택에서 시작일 · 종료일 사이 (연한 초록) */
+  isInRange?: (date: Date) => boolean;
   /** 고를 수 없는 날 (예: 오늘 이전) */
   isDisabled?: (date: Date) => boolean;
   onSelect: (date: Date) => void;
@@ -20,6 +22,7 @@ type CalendarProps = {
 export function Calendar({
   initialMonth,
   isSelected,
+  isInRange = () => false,
   isDisabled = () => false,
   onSelect,
 }: CalendarProps) {
@@ -77,6 +80,7 @@ export function Calendar({
                     <DayButton
                       date={date}
                       isSelected={isSelected(date)}
+                      isInRange={isInRange(date)}
                       isDisabled={isDisabled(date)}
                       onSelect={onSelect}
                     />
@@ -94,11 +98,13 @@ export function Calendar({
 function DayButton({
   date,
   isSelected,
+  isInRange,
   isDisabled,
   onSelect,
 }: {
   date: Date;
   isSelected: boolean;
+  isInRange: boolean;
   isDisabled: boolean;
   onSelect: (date: Date) => void;
 }) {
@@ -107,10 +113,11 @@ function DayButton({
       type="button"
       disabled={isDisabled}
       aria-pressed={isSelected}
-      aria-label={`${date.getMonth() + 1}월 ${date.getDate()}일`}
+      aria-label={`${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`}
       onClick={() => onSelect(date)}
       className={cn(
         "h-7 w-8 rounded-full text-grey-500 disabled:text-tertiary",
+        isInRange && "bg-green-100 text-brand",
         isSelected && "bg-btn-brand font-bold text-on-fill-default",
       )}
     >

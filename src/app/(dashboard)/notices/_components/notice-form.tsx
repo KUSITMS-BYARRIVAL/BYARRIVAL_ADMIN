@@ -1,33 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/button/button";
-import { ChipGroup } from "@/components/chip-group/chip-group";
-import { Dropdown } from "@/components/dropdown/dropdown";
-import { TextField } from "@/components/text-field/text-field";
-import { Textarea } from "@/components/textarea/textarea";
 import { Toast } from "@/components/toast/toast";
 import { useToast } from "@/hooks/use-toast";
 import { RECIPIENT_COUNT } from "@/mocks/notices";
 import type { NoticeKind, NoticeScreen } from "@/types/notice/notice.types";
-import {
-  getNoticeErrors,
-  NOTICE_BODY_MAX,
-  NOTICE_TITLE_MAX,
-} from "@/utils/get-notice-errors";
+import { getNoticeErrors } from "@/utils/get-notice-errors";
 
-import {
-  AD_PREFIX,
-  KIND_LABEL,
-  NOTICE_KINDS,
-  SCREEN_OPTIONS,
-} from "../_constants";
+import { AD_PREFIX } from "../_constants";
+import { NoticeContentFields } from "./notice-content-fields";
+import { NoticeDeliveryFields, type Timing } from "./notice-delivery-fields";
 import { PushPreview } from "./push-preview";
-import { ScheduleField } from "./schedule-field";
 import { SendConfirmDialog } from "./send-confirm-dialog";
-
-type Timing = "now" | "scheduled";
 
 const fakeRequest = () => new Promise((resolve) => setTimeout(resolve, 800));
 
@@ -49,126 +35,102 @@ export function NoticeForm() {
   const [url, setUrl] = useState("");
   const [timing, setTiming] = useState<Timing>("now");
   const [scheduledAt, setScheduledAt] = useState(nextHour);
+  // 지난 예약 시각 검사 기준. 입력을 바꾸거나 발송을 누를 때 다시 잰다
+  const [checkedAt, setCheckedAt] = useState(() => new Date());
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const titleRef = useRef<HTMLInputElement>(null);
   const { message, showToast } = useToast();
 
   const isScheduled = timing === "scheduled";
-  const errors = getNoticeErrors(
-    {
-      title,
-      isNoticeScreen: screen === "NOTICE",
-      url,
-      scheduledAt: isScheduled ? scheduledAt : null,
-    },
-    new Date(),
-  );
+  const errorsAt = (now: Date) =>
+    getNoticeErrors(
+      {
+        title,
+        isNoticeScreen: screen === "NOTICE",
+        url,
+        scheduledAt: isScheduled ? scheduledAt : null,
+      },
+      now,
+    );
+  const errors = errorsAt(checkedAt);
   const hasErrors = Object.values(errors).some(Boolean);
-  // 주소는 다 입력하기 전부터 빨갛지 않게, 입력을 시작한 뒤에만 보여준다
-  const urlError = url ? errors.url : undefined;
   const canSend = !!title.trim() && !!body.trim() && !hasErrors;
   const displayTitle = kind === "EVENT" ? `${AD_PREFIX}${title}` : title;
 
+  // 시간이 흘러 예약 시각이 지났을 수 있으니 지금 기준으로 다시 확인한다 (지났으면 안내가 뜬다)
+  function isStillValid() {
+    const now = new Date();
+    setCheckedAt(now);
+    return !Object.values(errorsAt(now)).some(Boolean);
+  }
+
   function reset() {
+    setKind("NOTICE");
     setTitle("");
     setBody("");
     setScreen("HOME");
     setUrl("");
     setTiming("now");
+    setScheduledAt(nextHour());
   }
 
   async function handleTest() {
     setIsTesting(true);
-    await fakeRequest();
-    setIsTesting(false);
-    showToast("테스트 발송했어요");
+    try {
+      await fakeRequest();
+      showToast("테스트 발송했어요");
+    } finally {
+      setIsTesting(false);
+    }
   }
 
   async function handleSend() {
+    if (!isStillValid()) {
+      setIsConfirmOpen(false);
+      return;
+    }
     await fakeRequest();
     setIsConfirmOpen(false);
     reset();
     showToast(isScheduled ? "발송을 예약했어요" : "발송했어요");
+    // [발송]이 비활성으로 바뀌어 모달이 포커스를 돌려줄 곳이 없으니, 모달이 닫힌 뒤 제목으로 옮긴다
+    requestAnimationFrame(() => titleRef.current?.focus());
   }
 
   return (
     <div className="flex items-start gap-4">
       <section className="flex w-[680px] shrink-0 flex-col gap-5 rounded-md border border-grey-200 bg-white p-7">
-        <FormGroup title="알림 유형">
-          <ChipGroup
-            label="알림 유형"
-            size="md"
-            value={kind}
-            onChange={setKind}
-            options={NOTICE_KINDS.map((value) => ({
-              value,
-              label: KIND_LABEL[value],
-            }))}
-          />
-        </FormGroup>
+        <NoticeContentFields
+          kind={kind}
+          title={title}
+          titleError={errors.title}
+          body={body}
+          titleRef={titleRef}
+          onKindChange={setKind}
+          onTitleChange={setTitle}
+          onBodyChange={setBody}
+        />
 
-        <FormGroup title="제목 · 본문">
-          <TextField
-            label="제목"
-            isLabelHidden
-            placeholder="제목을 입력해 주세요"
-            counterMax={NOTICE_TITLE_MAX}
-            value={title}
-            error={errors.title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-          <Textarea
-            label="본문"
-            isLabelHidden
-            placeholder="본문을 입력해 주세요"
-            maxLength={NOTICE_BODY_MAX}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-          />
-        </FormGroup>
-
-        <FormGroup title="누르면 이동할 화면">
-          <Dropdown
-            label="누르면 이동할 화면"
-            className="w-full"
-            options={SCREEN_OPTIONS}
-            value={screen}
-            onChange={setScreen}
-          />
-          {screen === "NOTICE" && (
-            <TextField
-              label="공지사항 주소"
-              isLabelHidden
-              placeholder="https://"
-              maxLength={500}
-              value={url}
-              error={urlError}
-              onChange={(event) => setUrl(event.target.value)}
-            />
-          )}
-        </FormGroup>
-
-        <FormGroup title="발송 시점">
-          <div className="flex items-start gap-2">
-            <ChipGroup
-              label="발송 시점"
-              size="md"
-              value={timing}
-              onChange={setTiming}
-              options={[
-                { value: "now", label: "즉시" },
-                { value: "scheduled", label: "예약" },
-              ]}
-            />
-            {isScheduled && (
-              <ScheduleField
-                value={scheduledAt}
-                onChange={setScheduledAt}
-                error={errors.scheduledAt}
-              />
-            )}
-          </div>
-        </FormGroup>
+        <NoticeDeliveryFields
+          screen={screen}
+          url={url}
+          // 주소는 다 입력하기 전부터 빨갛지 않게, 입력을 시작한 뒤에만 보여준다
+          urlError={url ? errors.url : undefined}
+          timing={timing}
+          scheduledAt={scheduledAt}
+          scheduledAtError={errors.scheduledAt}
+          onScreenChange={setScreen}
+          onUrlChange={setUrl}
+          onTimingChange={(next) => {
+            setTiming(next);
+            setCheckedAt(new Date());
+          }}
+          onScheduledAtChange={(next) => {
+            setScheduledAt(next);
+            setCheckedAt(new Date());
+          }}
+        />
 
         <div className="flex justify-end gap-2">
           <Button
@@ -180,7 +142,10 @@ export function NoticeForm() {
           >
             테스트 발송
           </Button>
-          <Button disabled={!canSend} onClick={() => setIsConfirmOpen(true)}>
+          <Button
+            disabled={!canSend}
+            onClick={() => isStillValid() && setIsConfirmOpen(true)}
+          >
             {isScheduled ? "발송 예약" : "발송"}
           </Button>
         </div>
@@ -195,23 +160,6 @@ export function NoticeForm() {
         onConfirm={handleSend}
       />
       <Toast message={message} />
-    </div>
-  );
-}
-
-function FormGroup({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <p aria-hidden className="text-[13px]/[1.4] font-bold text-secondary">
-        {title}
-      </p>
-      {children}
     </div>
   );
 }
