@@ -12,6 +12,10 @@ describe("formatDateTime", () => {
     expect(formatDateTime(ISO, "full")).toBe("2026.11.10 06:12");
   });
 
+  it("date는 연.월.일", () => {
+    expect(formatDateTime(ISO, "date")).toBe("2026.11.10");
+  });
+
   it("time은 시:분", () => {
     expect(formatDateTime("2026-01-05T09:05:00", "time")).toBe("09:05");
   });

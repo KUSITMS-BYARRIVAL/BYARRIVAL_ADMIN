@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Badge } from "@/components/badge/badge";
 import type { MemberDetail } from "@/types/member/member.types";
+import { formatDateTime } from "@/utils/format-date-time";
 
 import { PROVIDER_LABEL, TRAVEL_TYPE_LABEL } from "../_constants";
 
@@ -10,9 +11,12 @@ export function MemberInfo({ member }: { member: MemberDetail }) {
   return (
     <dl className="flex flex-col divide-y divide-grey-200">
       <InfoRow label="가입">
-        {PROVIDER_LABEL[member.provider]} · {member.joinedAt}
+        {PROVIDER_LABEL[member.provider]} ·{" "}
+        {formatDateTime(member.joinedAt, "date")}
       </InfoRow>
-      <InfoRow label="최근 탑승">{member.lastRideAt ?? "–"}</InfoRow>
+      <InfoRow label="최근 탑승">
+        {member.lastRideAt ? formatDateTime(member.lastRideAt) : "–"}
+      </InfoRow>
       <InfoRow label="유형 / 이동 시간">
         {TRAVEL_TYPE_LABEL[member.travelType]} / {member.travelMinutes}분
       </InfoRow>
