@@ -11,6 +11,14 @@ export type ArticleSteps = {
   quiz: StepStatus;
 };
 
+/** 단계별 끝난 시각. 아직이면 null */
+export type ArticleStepTimes = {
+  collectedAt: string | null;
+  summarizedAt: string | null;
+  quizCreatedAt: string | null;
+  exposedAt: string | null;
+};
+
 export type Difficulty = "HARD" | "EASY";
 
 export type HideReason = "COPYRIGHT" | "CORRECTION" | "QUALITY" | "ETC";
@@ -52,6 +60,7 @@ export type ArticleDetail = {
   viewCount: number;
   readCount: number;
   steps: ArticleSteps;
+  stepTimes: ArticleStepTimes;
   quiz: ArticleQuiz | null;
   histories: ArticleHistory[];
 };
@@ -88,10 +97,7 @@ export type RegenerateResult = {
   article: ArticleDetail;
 };
 
-/**
- * 기사 목록의 한 행
- * shortcut: Swagger의 목록 응답 스키마가 다른 API와 이름이 겹쳐 깨져 있어 상세 응답 필드 이름으로 짐작했다. 실제 응답으로 확인 필요
- */
+/** 기사 목록의 한 행 (AdminArticleItem 중 화면에서 쓰는 것) */
 export type ArticleListItem = Pick<
   ArticleDetail,
   | "articleId"
@@ -108,7 +114,7 @@ export type ArticleListItem = Pick<
 
 /** 기사 목록 (getArticles). 탭별 건수 + 페이지 */
 export type ArticleList = {
-  counts: Record<ArticleTab, number>;
+  counts: { all: number; exposed: number; hidden: number; error: number };
   articles: ArticleListItem[];
   page: number;
   size: number;

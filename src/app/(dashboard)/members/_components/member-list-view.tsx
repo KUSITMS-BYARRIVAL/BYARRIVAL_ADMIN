@@ -13,6 +13,7 @@ import { useGetMembers } from "@/hooks/queries/use-get-members";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/cn";
+import { ApiError } from "@/types/api";
 import type {
   MemberStatus,
   RestrictionPeriod,
@@ -70,6 +71,15 @@ export function MemberListView() {
       setIsRestrictOpen(false);
       showToast("이용을 제한했어요");
     } catch (error) {
+      // 다른 운영자가 먼저 제한한 경우: 모달을 닫는다 (최신 상태는 훅이 다시 불러온다)
+      if (
+        error instanceof ApiError &&
+        error.code === "ADMIN_MEMBER_ALREADY_RESTRICTED"
+      ) {
+        setIsRestrictOpen(false);
+        showToast("이미 이용 제한 중인 회원이에요");
+        return;
+      }
       showToast(ACTION_FAILED);
       throw error;
     }

@@ -8,16 +8,16 @@ import { Pagination } from "@/components/pagination/pagination";
 import { Skeleton } from "@/components/skeleton/skeleton";
 import { useGetSendHistory } from "@/hooks/queries/use-get-send-history";
 import type { HistoryKind } from "@/types/notice/notice.types";
-import { filterSendHistory } from "@/utils/filter-send-history";
 import { getRecentRange } from "@/utils/get-period-range";
 import { toServiceDate } from "@/utils/get-service-date-options";
+import { toSendHistoryRows } from "@/utils/to-send-history-rows";
 
 import { PAGE_SIZE } from "../_constants";
 import { ALL, HistoryFilterBar, type Period } from "./history-filter-bar";
 import { SendHistoryTable } from "./send-history-table";
 
 // ADM-S06-2 발송 이력: 기간(기본 최근 30일)은 서버가 거르고, 유형 · 최신순 · 20건씩 나누기는 화면에서 한다
-// (Swagger 이력 API는 기간만 받는다)
+// (Swagger 이력 API는 기간만 받고 수동 발송 · 자동 알림을 따로 준다)
 export function SendHistoryView() {
   const [kind, setKind] = useState<HistoryKind | typeof ALL>(ALL);
   const [period, setPeriod] = useState<Period>("30");
@@ -34,10 +34,9 @@ export function SendHistoryView() {
     to: toServiceDate(range.to),
   });
 
-  const filtered = filterSendHistory(
-    history.data ?? [],
-    kind === ALL ? null : kind,
-  );
+  const filtered = history.data
+    ? toSendHistoryRows(history.data, kind === ALL ? null : kind)
+    : [];
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageItems = filtered.slice(

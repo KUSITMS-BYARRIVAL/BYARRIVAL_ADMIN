@@ -34,6 +34,12 @@ import { ProcessLegend } from "./process-status";
 
 const ALL_CATEGORIES = "all";
 const TABS: ArticleTab[] = ["ALL", "EXPOSED", "HIDDEN", "ERROR"];
+const TAB_COUNT_KEY = {
+  ALL: "all",
+  EXPOSED: "exposed",
+  HIDDEN: "hidden",
+  ERROR: "error",
+} as const satisfies Record<ArticleTab, string>;
 
 // ADM-S02 기사 목록 (탭 · 검색 · 카테고리 · 페이지는 서버에서 거른다)
 export function ArticleListView() {
@@ -175,7 +181,7 @@ export function ArticleListView() {
           }}
           options={TABS.map((value) => ({
             value,
-            label: `${value === "ALL" ? "전체" : STATUS_LABEL[value]} ${list.data?.counts[value] ?? ""}`,
+            label: `${value === "ALL" ? "전체" : STATUS_LABEL[value]} ${list.data?.counts[TAB_COUNT_KEY[value]] ?? ""}`,
           }))}
         />
         {/* shortcut: 수동 수집 API가 없어 막아 둔다. API가 생기면 연결 */}

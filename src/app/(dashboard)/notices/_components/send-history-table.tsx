@@ -1,6 +1,5 @@
 import { Badge } from "@/components/badge/badge";
-import type { SendHistory } from "@/types/notice/notice.types";
-import { formatNoticeTime } from "@/utils/format-notice-time";
+import type { SendHistoryRow } from "@/types/notice/notice.types";
 
 import { KIND_LABEL, STATUS_LABEL, STATUS_TONE } from "../_constants";
 
@@ -8,7 +7,7 @@ const HEAD = "text-left text-[12px] font-bold text-secondary";
 const CELL = "truncate text-[13px]/[1.4] text-primary";
 
 // 수동 발송과 자동 알림을 한 표에. 예약처럼 결과가 없으면 "–"
-export function SendHistoryTable({ items }: { items: SendHistory[] }) {
+export function SendHistoryTable({ items }: { items: SendHistoryRow[] }) {
   return (
     <table className="w-full table-fixed">
       <colgroup>
@@ -40,16 +39,10 @@ export function SendHistoryTable({ items }: { items: SendHistory[] }) {
       <tbody>
         {items.map((item) => (
           <tr key={item.id} className="h-12 border-t border-default">
-            <td className={`${CELL} pl-[19px]`}>
-              {formatNoticeTime(new Date(item.sentAt), "list")}
-            </td>
+            <td className={`${CELL} pl-[19px]`}>{item.time}</td>
             <td className={CELL}>{KIND_LABEL[item.kind]}</td>
             <td className={CELL}>{item.title}</td>
-            <td className={CELL}>
-              {item.successCount === null
-                ? "–"
-                : `성공 ${item.successCount.toLocaleString()} · 실패 ${(item.failureCount ?? 0).toLocaleString()}`}
-            </td>
+            <td className={CELL}>{item.result}</td>
             <td className="pr-[19px]">
               <Badge size="sm" tone={STATUS_TONE[item.status]}>
                 {STATUS_LABEL[item.status]}

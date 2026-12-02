@@ -7,7 +7,7 @@ import type {
   NoticeRequest,
   NoticeTarget,
   NoticeTestRequest,
-  SendHistory,
+  NoticeHistory,
 } from "@/types/notice/notice.types";
 
 // 메서드 이름은 Swagger operationId. springdoc이 붙인 중복 번호(_1 등)는 뺀다
@@ -38,7 +38,7 @@ export const noticeService = {
     return res.data.data;
   },
   history: async (params: { from: string; to: string }) => {
-    const res = await baseApi.get<ApiResponse<SendHistory[]>>(
+    const res = await baseApi.get<ApiResponse<NoticeHistory>>(
       "/notifications/history",
       { params },
     );

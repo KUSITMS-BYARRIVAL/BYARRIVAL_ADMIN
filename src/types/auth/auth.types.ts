@@ -4,6 +4,8 @@ export type AdminRole = "OPERATOR";
 export type AdminResponse = {
   adminId: number;
   email: string;
+  /** admin1, admin2 … 로 고정 (바꾸는 API 없음) */
+  name: string;
   role: AdminRole;
 };
 
