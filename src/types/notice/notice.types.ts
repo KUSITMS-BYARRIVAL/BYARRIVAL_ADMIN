@@ -32,9 +32,31 @@ export type SendHistory = {
 /** 발송 · 예약 요청 (create). scheduledAt이 없으면 즉시 */
 export type NoticeRequest = {
   kind: NoticeKind;
+  target: NoticeTarget;
   title: string;
   body: string;
   screen: NoticeScreen;
   url?: string;
   scheduledAt?: string;
 };
+
+/** 받는 사람 (화면에 고르는 칸이 없어 ALL만 쓴다) */
+export type NoticeTarget = "ALL" | "WORKER" | "STUDENT" | "ETC";
+
+/** 테스트 발송 요청 (sendTest) */
+export type NoticeTestRequest = Omit<NoticeRequest, "scheduledAt" | "target">;
+
+/** 발송 · 예약 결과 (create) */
+export type Broadcast = {
+  broadcastId: number;
+  kind: NoticeKind;
+  title: string;
+  /** 이벤트면 "(광고)"가 붙은 제목 */
+  displayTitle: string;
+  status: SendStatus;
+  scheduledAt: string | null;
+  recipientCount: number | null;
+};
+
+/** 받는 사람 수 (estimate). night: 21~08시 발송이라 야간 광고 동의자만 셌는지 */
+export type Estimate = { count: number; night: boolean };
