@@ -13,10 +13,12 @@ export function useGetArticleRefreshStatus() {
     queryFn: async () => {
       const prev = queryClient.getQueryData<BatchRefresh>(QUERY_KEY);
       const next = await articleService.getRefreshStatus();
-      // 배치가 끝나면 다음 서비스일 기사 · 에디터 픽이 새로 만들어져 있다
+      // 배치가 끝나면 다음 서비스일 기사 · 에디터 픽이 새로 만들어져 있다 (열어 둔 상세 · 필터 포함)
       if (prev?.status === "RUNNING" && next.status !== "RUNNING") {
         void queryClient.invalidateQueries({
-          queryKey: ["article", "getArticles"],
+          queryKey: ["article"],
+          // 자기 자신은 빼야 지금 받는 응답이 취소되고 다시 조회되는 반복이 없다
+          predicate: (query) => query.queryKey[1] !== "getRefreshStatus",
         });
         void queryClient.invalidateQueries({ queryKey: ["editor-pick"] });
       }
