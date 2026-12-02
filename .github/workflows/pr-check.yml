@@ -24,6 +24,8 @@ jobs:
     env:
       # CI에서는 Git 훅 설치가 필요 없음
       HUSKY: 0
+      # 프록시 목적지 API 호스트. 없으면 next.config.ts의 rewrites가 typegen · build 때 에러를 던진다
+      API_BASE_URL: https://1.201.111.107
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -61,9 +63,6 @@ jobs:
         id: build
         continue-on-error: true
         run: npm run build
-        env:
-          # 공개돼도 되는 API 호스트. 없으면 lib/api-client.ts가 시작 시 에러를 던진다
-          NEXT_PUBLIC_API_BASE_URL: https://1.201.111.107
 
       - name: Comment PR result
         if: always()
