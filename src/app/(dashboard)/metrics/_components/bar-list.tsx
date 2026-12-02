@@ -4,6 +4,9 @@ type BarListProps = {
 
 // Figma 푸시 유형별 클릭 · 카테고리별 담기: 이름 + 가장 큰 값 대비 막대 + 수
 export function BarList({ items }: BarListProps) {
+  if (items.length === 0) {
+    return <p className="text-[12px] text-tertiary">아직 데이터가 없어요</p>;
+  }
   const max = Math.max(...items.map((item) => item.value), 1);
   return (
     <ul className="flex flex-col gap-[9px]">

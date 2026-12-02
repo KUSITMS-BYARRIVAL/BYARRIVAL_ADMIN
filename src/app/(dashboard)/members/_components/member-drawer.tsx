@@ -5,12 +5,17 @@ import { useEffect, useRef } from "react";
 
 import closeIcon from "@/assets/images/close.svg";
 import { Button } from "@/components/button/button";
-import type { MemberDetail } from "@/types/member/member.types";
+import { ErrorState } from "@/components/error-state/error-state";
+import { Skeleton } from "@/components/skeleton/skeleton";
+import { useGetMember } from "@/hooks/queries/use-get-member";
+import type { Member, Restriction } from "@/types/member/member.types";
+import { formatDateTime } from "@/utils/format-date-time";
 
 import { MemberInfo } from "./member-info";
 
 type MemberDrawerProps = {
-  member: MemberDetail;
+  /** 목록의 행 (상세를 불러오는 동안 제목에 쓴다) */
+  member: Member;
   onClose: () => void;
   onRestrict: () => void;
   onRelease: () => void;
@@ -25,6 +30,7 @@ export function MemberDrawer({
   onRelease,
   isReleasing,
 }: MemberDrawerProps) {
+  const detail = useGetMember(member.memberId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -59,6 +65,7 @@ export function MemberDrawer({
   return (
     <aside
       aria-labelledby="member-drawer-title"
+      aria-busy={detail.isPending}
       className="fixed top-0 right-0 z-30 flex h-screen w-[400px] flex-col gap-5 overflow-y-auto border-l border-grey-200 bg-white p-7"
     >
       <header className="flex items-center justify-between">
@@ -78,36 +85,55 @@ export function MemberDrawer({
         </button>
       </header>
 
-      <MemberInfo member={member} />
-
-      <section className="flex flex-col gap-2.5 pt-2">
-        <h3 className="text-[14px]/[1.4] font-bold text-strong">운영 조치</h3>
-        {member.status === "RESTRICTED" ? (
-          <>
-            <p className="text-[13px]/[1.4] text-danger">
-              이용 제한 중 ·{" "}
-              {member.restrictionEndsAt
-                ? `${member.restrictionEndsAt}까지`
-                : "영구"}
+      {detail.isPending ? (
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 7 }, (_, index) => (
+            <Skeleton key={index} className="h-6 w-full" />
+          ))}
+        </div>
+      ) : detail.isError ? (
+        <ErrorState onRetry={() => detail.refetch()} />
+      ) : (
+        <>
+          <MemberInfo member={detail.data} />
+          <section className="flex flex-col gap-2.5 pt-2">
+            <h3 className="text-[14px]/[1.4] font-bold text-strong">
+              운영 조치
+            </h3>
+            {detail.data.status === "RESTRICTED" ? (
+              <>
+                <p className="text-[13px]/[1.4] text-danger">
+                  이용 제한 중 · {restrictionUntil(detail.data.restriction)}
+                </p>
+                <Button
+                  variant="weak"
+                  className="w-full"
+                  isLoading={isReleasing}
+                  onClick={onRelease}
+                >
+                  이용 제한 해제
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="danger-weak"
+                className="w-full"
+                onClick={onRestrict}
+              >
+                이용 제한
+              </Button>
+            )}
+            <p className="text-[12px]/[1.4] text-tertiary">
+              사유는 필수 입력이고, 조치 이력은 회원별로 남아요.
             </p>
-            <Button
-              variant="weak"
-              className="w-full"
-              isLoading={isReleasing}
-              onClick={onRelease}
-            >
-              이용 제한 해제
-            </Button>
-          </>
-        ) : (
-          <Button variant="danger-weak" className="w-full" onClick={onRestrict}>
-            이용 제한
-          </Button>
-        )}
-        <p className="text-[12px]/[1.4] text-tertiary">
-          사유는 필수 입력이고, 조치 이력은 회원별로 남아요.
-        </p>
-      </section>
+          </section>
+        </>
+      )}
     </aside>
   );
+}
+
+function restrictionUntil(restriction: Restriction | null) {
+  if (!restriction?.endsAt) return "영구";
+  return `${formatDateTime(restriction.endsAt, "date")}까지`;
 }

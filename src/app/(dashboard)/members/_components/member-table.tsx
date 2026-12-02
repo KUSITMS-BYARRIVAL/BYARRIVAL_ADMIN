@@ -87,8 +87,12 @@ export function MemberTable({
               </td>
               <td className={CELL}>{PROVIDER_LABEL[member.provider]}</td>
               <td className={CELL}>{TRAVEL_TYPE_LABEL[member.travelType]}</td>
-              <td className={CELL}>{member.jobGroups.join(", ")}</td>
-              <td className={CELL}>{member.region}</td>
+              <td className={CELL}>{member.jobGroup?.name ?? "–"}</td>
+              <td className={CELL}>
+                {member.region
+                  ? `${member.region.sidoName} ${member.region.sigunguName}`
+                  : "–"}
+              </td>
               <td className="pr-5 pl-1.5">
                 <Badge tone={STATUS_TONE[member.status]}>
                   {STATUS_LABEL[member.status]}

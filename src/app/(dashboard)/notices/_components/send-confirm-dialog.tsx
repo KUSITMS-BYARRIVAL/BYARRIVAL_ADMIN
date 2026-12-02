@@ -7,7 +7,10 @@ import { Dialog } from "@/components/dialog/dialog";
 
 type SendConfirmDialogProps = {
   open: boolean;
-  recipientCount: number;
+  /** 세는 중이면 null — [발송]을 막는다 */
+  recipientCount: number | null;
+  /** 받는 사람 수를 못 셌을 때 — 수 없이 확인만 받는다 */
+  isCountFailed: boolean;
   onClose: () => void;
   /** 실패하면 throw — 모달을 닫지 않는다. 실패 토스트는 사용처가 띄운다 */
   onConfirm: () => Promise<void>;
@@ -17,6 +20,7 @@ type SendConfirmDialogProps = {
 export function SendConfirmDialog({
   open,
   recipientCount,
+  isCountFailed,
   onClose,
   onConfirm,
 }: SendConfirmDialogProps) {
@@ -37,7 +41,13 @@ export function SendConfirmDialog({
     <Dialog
       open={open}
       onClose={isSending ? () => {} : onClose}
-      title={`${recipientCount.toLocaleString()}명에게 보낼까요?`}
+      title={
+        recipientCount !== null
+          ? `${recipientCount.toLocaleString()}명에게 보낼까요?`
+          : isCountFailed
+            ? "받는 사람 수를 확인하지 못했어요. 그래도 보낼까요?"
+            : "받는 사람 수를 확인하고 있어요"
+      }
     >
       <div className="flex gap-2.5">
         <Button
@@ -50,6 +60,7 @@ export function SendConfirmDialog({
         </Button>
         <Button
           className="flex-1"
+          disabled={recipientCount === null && !isCountFailed}
           isLoading={isSending}
           onClick={handleConfirm}
         >

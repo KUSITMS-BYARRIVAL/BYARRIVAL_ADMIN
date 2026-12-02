@@ -40,6 +40,15 @@ describe("toFunnelRows", () => {
     expect(rows.some((row) => row.isWorst)).toBe(false);
   });
 
+  it("직전 단계가 30명 미만이면 그 다음 단계 비율만 비운다", () => {
+    const rows = toFunnelRows([
+      { label: "출발", users: 100 },
+      { label: "완주", users: 10 },
+      { label: "퀴즈 진입", users: 3 },
+    ]);
+    expect(rows.map((row) => row.conversion)).toEqual([null, 10, null]);
+  });
+
   it("단계가 없으면 빈 배열", () => {
     expect(toFunnelRows([])).toEqual([]);
   });

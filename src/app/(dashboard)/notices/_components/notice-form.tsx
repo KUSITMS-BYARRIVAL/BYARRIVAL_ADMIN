@@ -5,7 +5,9 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/button/button";
 import { Toast } from "@/components/toast/toast";
 import { useToast } from "@/hooks/use-toast";
-import { RECIPIENT_COUNT } from "@/mocks/notices";
+import { useCreateNotice } from "@/hooks/mutations/use-create-notice";
+import { useSendTestNotice } from "@/hooks/mutations/use-send-test-notice";
+import { useGetNoticeEstimate } from "@/hooks/queries/use-get-notice-estimate";
 import type { NoticeKind, NoticeScreen } from "@/types/notice/notice.types";
 import { getNoticeErrors } from "@/utils/get-notice-errors";
 
@@ -15,8 +17,6 @@ import { NoticeDeliveryFields, type Timing } from "./notice-delivery-fields";
 import { PushPreview } from "./push-preview";
 import { SendConfirmDialog } from "./send-confirm-dialog";
 
-const fakeRequest = () => new Promise((resolve) => setTimeout(resolve, 800));
-
 // 기본 예약 시각: 다음 정시
 function nextHour() {
   const date = new Date();
@@ -25,8 +25,6 @@ function nextHour() {
 }
 
 // ADM-S06 새 발송: 유형 · 제목 · 본문 · 이동 화면 · 발송 시점 → [테스트 발송] · [발송] (확인 Alert)
-// shortcut: 목데이터라 발송 · 테스트 발송은 실패하지 않고 이력에도 남지 않는다. API 연동 때 mutation으로 바꾸고 실패 토스트
-// ("테스트 발송에 실패했어요. 다시 시도해주세요" · "발송하지 못했어요. 다시 시도해주세요")와 받는 사람 수(estimate) 연결
 export function NoticeForm() {
   const [kind, setKind] = useState<NoticeKind>("NOTICE");
   const [title, setTitle] = useState("");
@@ -38,11 +36,20 @@ export function NoticeForm() {
   // 지난 예약 시각 검사 기준. 입력을 바꾸거나 발송을 누를 때 다시 잰다
   const [checkedAt, setCheckedAt] = useState(() => new Date());
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [isTesting, setIsTesting] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const { message, showToast } = useToast();
 
   const isScheduled = timing === "scheduled";
+  const createNotice = useCreateNotice();
+  const sendTest = useSendTestNotice();
+  const estimate = useGetNoticeEstimate(
+    {
+      kind,
+      target: "ALL",
+      scheduledAt: isScheduled ? scheduledAt.toISOString() : undefined,
+    },
+    isConfirmOpen,
+  );
   const errorsAt = (now: Date) =>
     getNoticeErrors(
       {
@@ -75,14 +82,22 @@ export function NoticeForm() {
     setScheduledAt(nextHour());
   }
 
-  async function handleTest() {
-    setIsTesting(true);
-    try {
-      await fakeRequest();
-      showToast("테스트 발송했어요");
-    } finally {
-      setIsTesting(false);
-    }
+  // 서버가 이벤트 제목에 "(광고)"를 붙이므로 입력한 제목 그대로 보낸다
+  function toContent() {
+    return {
+      kind,
+      title,
+      body: body.trim(),
+      screen,
+      url: screen === "NOTICE" ? url.trim() : undefined,
+    };
+  }
+
+  function handleTest() {
+    sendTest.mutate(toContent(), {
+      onSuccess: () => showToast("테스트 발송했어요"),
+      onError: () => showToast("테스트 발송에 실패했어요. 다시 시도해주세요"),
+    });
   }
 
   async function handleSend() {
@@ -90,7 +105,16 @@ export function NoticeForm() {
       setIsConfirmOpen(false);
       return;
     }
-    await fakeRequest();
+    try {
+      await createNotice.mutateAsync({
+        ...toContent(),
+        target: "ALL",
+        scheduledAt: isScheduled ? scheduledAt.toISOString() : undefined,
+      });
+    } catch (error) {
+      showToast("발송하지 못했어요. 다시 시도해주세요");
+      throw error;
+    }
     setIsConfirmOpen(false);
     reset();
     showToast(isScheduled ? "발송을 예약했어요" : "발송했어요");
@@ -137,7 +161,7 @@ export function NoticeForm() {
             variant="weak"
             className="text-primary"
             disabled={!canSend}
-            isLoading={isTesting}
+            isLoading={sendTest.isPending}
             onClick={handleTest}
           >
             테스트 발송
@@ -155,7 +179,8 @@ export function NoticeForm() {
 
       <SendConfirmDialog
         open={isConfirmOpen}
-        recipientCount={RECIPIENT_COUNT}
+        recipientCount={estimate.data?.count ?? null}
+        isCountFailed={estimate.isError}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleSend}
       />

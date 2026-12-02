@@ -12,29 +12,88 @@ export type SendStatus =
 /** 이력 유형: 수동 발송(공지 · 이벤트) 또는 자동 알림 */
 export type HistoryKind = NoticeKind | "AUTO";
 
-/**
- * 발송 이력 한 줄
- * shortcut: Swagger의 이력 응답 스키마가 다른 API와 이름이 겹쳐 깨져 있어 화면 항목 기준으로 이름을 짐작했다. 실제 응답으로 확인 필요
- */
-export type SendHistory = {
+/** 자동 알림 종류 (Swagger AutoHistory.type) */
+export type AutoNoticeType =
+  | "ROUTE_READY"
+  | "ROUTE_INCOMPLETE"
+  | "STREAK_MILESTONE"
+  | "SMALLTALK"
+  | "STREAK_BREAK"
+  | "POPULAR_ARTICLE"
+  | "SERVICE_NOTICE"
+  | "EVENT"
+  | "MARKETING_CONSENT"
+  | "TEST";
+
+/** 자동 알림 이력: 서비스일 · 종류별 건수 (최근 30일만 남는다) */
+export type AutoHistory = {
+  serviceDate: string;
+  type: AutoNoticeType;
+  successCount: number;
+  failureCount: number;
+  pendingCount: number;
+};
+
+/** 발송 이력 (history). 수동 발송은 건별, 자동 알림은 서비스일 · 종류별 */
+export type NoticeHistory = {
+  from: string;
+  to: string;
+  manual: Broadcast[];
+  auto: AutoHistory[];
+};
+
+/** 이력 표의 한 줄 (수동 · 자동을 합친 것) */
+export type SendHistoryRow = {
   id: string;
   kind: HistoryKind;
-  /** 이벤트는 "(광고)"가 붙은 제목, 자동 알림은 알림 종류 */
   title: string;
-  /** 발송(예약) 시각 */
-  sentAt: string;
+  /** 표에 쓰는 발송 일시. 모르면 "–" */
+  time: string;
+  /** 최신순 정렬용 (ms) */
+  sortAt: number;
   status: SendStatus;
-  /** 예약 · 발송 전이면 null */
-  successCount: number | null;
-  failureCount: number | null;
+  /** 결과가 없으면 "–" */
+  result: string;
 };
 
 /** 발송 · 예약 요청 (create). scheduledAt이 없으면 즉시 */
 export type NoticeRequest = {
   kind: NoticeKind;
+  target: NoticeTarget;
   title: string;
   body: string;
   screen: NoticeScreen;
   url?: string;
   scheduledAt?: string;
 };
+
+/** 받는 사람 (화면에 고르는 칸이 없어 ALL만 쓴다) */
+export type NoticeTarget = "ALL" | "WORKER" | "STUDENT" | "ETC";
+
+/** 테스트 발송 요청 (sendTest) */
+export type NoticeTestRequest = Omit<NoticeRequest, "scheduledAt" | "target">;
+
+/** 수동 발송 한 건 (create 결과 · 이력의 manual) */
+export type Broadcast = {
+  broadcastId: number;
+  kind: NoticeKind;
+  target: NoticeTarget;
+  title: string;
+  /** 이벤트면 "(광고)"가 붙은 제목 */
+  displayTitle: string;
+  body: string;
+  screen: NoticeScreen;
+  url: string | null;
+  scheduledAt: string | null;
+  status: SendStatus;
+  recipientCount: number | null;
+  /** 발송 전이면 null */
+  successCount: number | null;
+  failureCount: number | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  editable: boolean;
+};
+
+/** 받는 사람 수 (estimate). night: 21~08시 발송이라 야간 광고 동의자만 셌는지 */
+export type Estimate = { count: number; night: boolean };

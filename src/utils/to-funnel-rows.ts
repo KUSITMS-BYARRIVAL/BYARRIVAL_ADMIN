@@ -6,7 +6,7 @@ export type FunnelStep = { label: string; users: number };
 export type FunnelRow = FunnelStep & {
   /** 첫 단계 대비 막대 길이 (0 ~ 1) */
   ratio: number;
-  /** 전 단계 대비 전환율 (%). 첫 단계 · 표본 부족이면 null */
+  /** 전 단계 대비 전환율 (%). 첫 단계 · 직전 단계가 표본 부족이면 null */
   conversion: number | null;
   /** 이탈률 (%, 음수). 첫 단계 · 표본 부족이면 null */
   drop: number | null;
@@ -16,12 +16,14 @@ export type FunnelRow = FunnelStep & {
 
 export function toFunnelRows(steps: FunnelStep[]): FunnelRow[] {
   const first = steps[0]?.users ?? 0;
-  const hasSample = first >= MIN_SAMPLE;
 
   const rows = steps.map((step, index) => {
     const prev = steps[index - 1]?.users;
+    // 분모(직전 단계)가 표본 미만이면 비율이 흔들려 비운다
     const conversion =
-      hasSample && prev ? Math.round((step.users / prev) * 100) : null;
+      prev !== undefined && prev >= MIN_SAMPLE
+        ? Math.round((step.users / prev) * 100)
+        : null;
     return {
       ...step,
       ratio: first ? step.users / first : 0,

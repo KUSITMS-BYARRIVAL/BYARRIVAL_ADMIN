@@ -1,10 +1,17 @@
 import { Card } from "@/components/card/card";
 import { cn } from "@/lib/cn";
-import type { HistoryStep } from "@/types/article/article.types";
+import type { StepStatus } from "@/types/article/article.types";
 
 import { StepDot } from "../../_components/step-dot";
 
 // Figma 처리 이력: 수집 → 요약 생성 → 퀴즈 생성 → 노출을 세로 선으로 잇는다. 실패 단계는 빨간 점 · 빨간 글자
+export type HistoryStep = {
+  label: string;
+  /** 예: 06:12 · 정상 */
+  time: string;
+  state: StepStatus;
+};
+
 export function ProcessHistory({ steps }: { steps: HistoryStep[] }) {
   return (
     <Card title="처리 이력" className="gap-4 p-6">
@@ -16,7 +23,7 @@ export function ProcessHistory({ steps }: { steps: HistoryStep[] }) {
         />
         <ol className="relative flex flex-col gap-[22px]">
           {steps.map((step) => (
-            <li key={step.label} className="flex gap-3.5">
+            <li key={`${step.label}-${step.time}`} className="flex gap-3.5">
               <StepDot state={step.state} className="mt-1 size-3" />
               <div className="flex flex-col gap-0.5">
                 <p className="text-[14px]/[1.4] font-bold text-strong">
@@ -25,7 +32,7 @@ export function ProcessHistory({ steps }: { steps: HistoryStep[] }) {
                 <p
                   className={cn(
                     "text-[12px]/[1.4] text-tertiary",
-                    step.state === "failed" && "text-danger",
+                    step.state === "FAILED" && "text-danger",
                   )}
                 >
                   {step.time}
