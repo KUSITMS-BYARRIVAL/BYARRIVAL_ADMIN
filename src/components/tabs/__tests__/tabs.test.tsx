@@ -26,4 +26,19 @@ describe("Tabs", () => {
       screen.queryByRole("link", { current: "page" }),
     ).not.toBeInTheDocument();
   });
+
+  it("isDisabled 탭은 링크가 아니라 누를 수 없는 글자다", () => {
+    render(
+      <Tabs
+        label="알림·공지"
+        items={[
+          { label: "새 발송", href: "/notices" },
+          { label: "자동 알림", href: "/notices/auto", isDisabled: true },
+        ]}
+        activeHref="/notices"
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "자동 알림" })).toBeNull();
+    expect(screen.getByText("자동 알림")).toHaveAttribute("aria-disabled");
+  });
 });
