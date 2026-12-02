@@ -51,13 +51,18 @@ export function Dropdown<T extends string>({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       setIsOpen(false);
+      // 포커스가 이 드롭다운 밖이면 목록만 닫고 Esc는 원래 받을 곳(모달 등)으로 보낸다
+      if (!rootRef.current?.contains(event.target as Node)) return;
+      // 모달 · 드로어 안에서 목록만 닫고 바깥(모달 닫기 등)까지 Esc가 가지 않게 막는다
+      event.stopPropagation();
       triggerRef.current?.focus();
     }
     document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
+    // 캡처 단계로 받아야 document에 먼저 등록된 다른 Esc 처리(Dialog)보다 앞선다
+    document.addEventListener("keydown", handleKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [isOpen]);
 
